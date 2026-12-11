@@ -58,6 +58,15 @@
     .admin-company-filters input[type="search"]{min-width:0;width:180px;max-width:100%}
     .admin-delete-btn{color:#a12635}
     #newsFormStatus:empty{display:none}
+    .news-rich-editor{min-width:0;border:1px solid #c5d4ea;border-radius:10px;overflow:hidden;background:#fff}
+    .news-rich-editor:focus-within{border-color:#5388d8;box-shadow:0 0 0 2px #dceaff}
+    .news-rich-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:7px 9px;background:#f1f5fc;border-bottom:1px solid #dbe5f3}
+    .news-rich-toolbar button{min-width:32px;min-height:31px;padding:4px 8px;border:1px solid transparent;border-radius:5px;background:transparent;color:#213d64;font-size:13px}
+    .news-rich-toolbar button:hover,.news-rich-toolbar button:focus-visible{border-color:#bccfec;background:#fff}
+    .news-rich-content{min-height:152px;max-height:310px;overflow:auto;padding:12px 14px;outline:none;color:#17233c;font-weight:400;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+    .news-rich-content:empty::before{content:attr(data-placeholder);color:#61748e;pointer-events:none}
+    .news-rich-content :is(p,h3,ul,ol){margin:0 0 8px}
+    .news-rich-content :is(ul,ol){padding-inline-start:1.5em}
     #adminImportStatus:empty,#companyFormStatus:empty{display:none}
     .admin-company-dialog{width:min(610px,calc(100% - 26px));max-height:calc(100% - 30px);padding:0;border:1px solid var(--line);border-radius:10px;color:var(--ink);box-shadow:var(--shadow)}
     .admin-company-dialog::backdrop{background:rgba(19,34,67,.55)}
@@ -1863,6 +1872,54 @@ function conferenceBookingQr(text, session) {
         <dialog class="admin-company-dialog" id="newsEntryDialog" aria-labelledby="newsEntryTitle"></dialog>
       </section>`;
     }
+    function cleanNewsEditorMarkup(html){
+      const template=document.createElement("template");
+      template.innerHTML=html;
+      const inline={B:"strong",I:"em",U:"u",STRONG:"strong",EM:"em"};
+      function copy(node,parent){
+        if(node.nodeType===Node.TEXT_NODE){parent.append(node.textContent);return;}
+        if(node.nodeType!==Node.ELEMENT_NODE||["SCRIPT","STYLE","TEMPLATE"].includes(node.tagName))return;
+        const tag=inline[node.tagName]||({DIV:"div",P:"p",BR:"br",H3:"h3",UL:"ul",OL:"ol",LI:"li"})[node.tagName];
+        const target=tag?document.createElement(tag):parent;
+        if(tag)parent.append(target);
+        for(const child of node.childNodes)copy(child,target);
+      }
+      const output=document.createElement("div");
+      for(const node of template.content.childNodes)copy(node,output);
+      return output.innerHTML;
+    }
+    function bindNewsRichEditor(dialog){
+      const editor=dialog.querySelector("#newsRichContent");
+      const toolbar=dialog.querySelector(".news-rich-toolbar");
+      let range;
+      function rememberSelection(){
+        const selection=getSelection();
+        if(selection.rangeCount&&editor.contains(selection.anchorNode)&&editor.contains(selection.focusNode)){
+          range=selection.getRangeAt(0).cloneRange();
+        }
+      }
+      for(const event of ["pointerup","keyup","input","focusout"])editor.addEventListener(event,rememberSelection);
+      toolbar.addEventListener("mousedown",event=>{
+        if(event.target.closest("button"))event.preventDefault();
+      });
+      toolbar.addEventListener("click",event=>{
+        const button=event.target.closest("[data-news-format]");
+        if(!button)return;
+        const selection=getSelection();
+        editor.focus();
+        if(range&&editor.contains(range.commonAncestorContainer)){
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        document.execCommand(button.dataset.newsFormat,false,button.dataset.formatValue||null);
+        rememberSelection();
+      });
+      editor.addEventListener("paste",event=>{
+        event.preventDefault();
+        document.execCommand("insertText",false,event.clipboardData.getData("text/plain"));
+      });
+      editor.addEventListener("drop",event=>event.preventDefault());
+    }
     function showAdminNewsEditor(id=""){
       const existing=miniNewsItems().find(item=>item.id===id);
       if(id&&!existing)return;
@@ -1875,7 +1932,22 @@ function conferenceBookingQr(text, session) {
           <label class="admin-field">发布类型<select name="type">${adminNewsOptions(Object.entries(miniNewsTypes),entry.type)}</select></label>
           <label class="admin-field">发布时间（北京时间）<input name="date" type="datetime-local" required value="${adminEscape(entry.date)}"></label>
           <label class="admin-field wide">标题<input name="title" required maxlength="100" value="${adminEscape(entry.title)}"></label>
-          <label class="admin-field wide">内容<textarea name="summary" required maxlength="4000">${adminEscape(entry.summary)}</textarea></label>
+          <div class="admin-field wide">
+            <span id="newsRichLabel">内容</span>
+            <div class="news-rich-editor">
+              <div class="news-rich-toolbar" role="group" aria-label="内容排版">
+                <button type="button" data-news-format="formatBlock" data-format-value="p">正文</button>
+                <button type="button" data-news-format="formatBlock" data-format-value="h3">小标题</button>
+                <button type="button" data-news-format="bold" aria-label="加粗"><strong>B</strong></button>
+                <button type="button" data-news-format="italic" aria-label="斜体"><em>I</em></button>
+                <button type="button" data-news-format="underline" aria-label="下划线"><u>U</u></button>
+                <button type="button" data-news-format="insertUnorderedList">项目列表</button>
+                <button type="button" data-news-format="insertOrderedList">编号列表</button>
+                <button type="button" data-news-format="undo">撤销</button>
+              </div>
+              <div id="newsRichContent" class="news-rich-content" contenteditable="true" role="textbox" aria-multiline="true" aria-required="true" aria-labelledby="newsRichLabel" data-placeholder="请输入新闻正文">${entry.summaryHtml?cleanNewsEditorMarkup(entry.summaryHtml):adminEscape(entry.summary)}</div>
+            </div>
+          </div>
           <label class="admin-field">标签<input name="tags" required maxlength="150" value="${adminEscape(entry.tags.join("、"))}" placeholder="多个标签用顿号分隔"></label>
           <label class="admin-field">来源（媒体新闻必填）<input name="source" maxlength="60" value="${adminEscape(entry.type==="flash"?entry.source:"")}"></label>
           <label class="admin-field">置顶顺序<select name="pinOrder">${adminNewsOptions([["","普通发布"],...Array.from({length:5},(_,i)=>[String(i+1),`置顶第 ${i+1} 位`])],entry.pinOrder?String(entry.pinOrder):"")}</select></label>
@@ -1884,6 +1956,7 @@ function conferenceBookingQr(text, session) {
         <p class="admin-caption admin-import-error" id="newsFormStatus" role="alert"></p>
         <div class="admin-actions"><button class="admin-btn primary">保存资讯</button></div>
       </form>`;
+      bindNewsRichEditor(dialog);
       dialog.showModal();
     }
     function refreshNewsViews(){
@@ -1903,11 +1976,18 @@ function conferenceBookingQr(text, session) {
     function saveAdminNews(form){
       const fields=new FormData(form);
       const get=key=>String(fields.get(key)||"").trim();
-      const type=get("type"),date=get("date"),title=get("title"),summary=get("summary");
+      const type=get("type"),date=get("date"),title=get("title");
+      const editor=form.querySelector("#newsRichContent");
+      const summary=editor.innerText.trim();
       const source=type==="flash"?get("source"):"大会组委会";
       const tags=[...new Set(get("tags").split(/[、|，,；;]/).map(tag=>tag.trim()).filter(Boolean))];
       if(!Object.hasOwn(miniNewsTypes,type)||!date||!title||!summary||!source||!tags.length){
         $("newsFormStatus").textContent="请填写标题、内容、标签和时间，媒体新闻还需填写来源。";
+        return;
+      }
+      if(summary.length>4000){
+        $("newsFormStatus").textContent="新闻内容最多填写 4000 字。";
+        editor.focus();
         return;
       }
       const items=miniNewsItems(),id=form.dataset.id;
@@ -1928,7 +2008,8 @@ function conferenceBookingQr(text, session) {
         $("newsFormStatus").textContent="这条资讯已删除，请关闭窗口。";
         return;
       }
-      const entry={id:id||`news-${crypto.randomUUID()}`,type,date,title,summary,tags,source,pinOrder,pinUntil};
+      const summaryHtml=cleanNewsEditorMarkup(editor.innerHTML);
+      const entry={id:id||`news-${crypto.randomUUID()}`,type,date,title,summary,summaryHtml,tags,source,pinOrder,pinUntil};
       if(pinOrder&&!expired)pinned.splice(Math.min(pinOrder-1,pinned.length),0,entry);
       const positions=new Map(pinned.map((item,index)=>[item.id,index+1]));
       const updated=id?items.map(item=>item.id===id?entry:item):[entry,...items];
