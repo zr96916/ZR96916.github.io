@@ -1,0 +1,377 @@
+- main [ref=e6]:
+  - navigation "大会主导航" [ref=e8]:
+    - link "火山引擎 FORCE" [ref=e9] [cursor=pointer]:
+      - /url: /event/force-2612
+    - generic [ref=e10]:
+      - link "首页" [ref=e11] [cursor=pointer]:
+        - /url: /event/force-2612
+      - link "日程" [ref=e13] [cursor=pointer]:
+        - /url: /event/force-2612/agenda
+      - link "展区" [ref=e15] [cursor=pointer]:
+        - /url: /event/force-2612/exhibition
+      - link "FORCE Skill" [ref=e17] [cursor=pointer]:
+        - /url: /event/force-2612/skill
+      - link "参会指南" [ref=e19] [cursor=pointer]:
+        - /url: /event/force-2612/attendee-guide
+      - button "我的" [ref=e21] [cursor=pointer]
+  - generic [ref=e24]:
+    - generic [ref=e26]:
+      - paragraph [ref=e27]:
+        - text: 12.16 - 12.18
+        - generic [ref=e29]: 上海世博中心
+      - heading [level=1] [ref=e30]:
+        - img "FORCE 2026 上海 火山引擎原动力大会" [ref=e31]
+      - generic [ref=e32]:
+        - link "线下购票" [ref=e33] [cursor=pointer]:
+          - /url: https://www.volcengine.com/contact/force-2612-offline
+        - link "预约直播" [ref=e34] [cursor=pointer]:
+          - /url: https://www.volcengine.com/contact/force-2612-online
+    - button "浏览大会亮点" [ref=e35] [cursor=pointer]
+  - generic [ref=e36]:
+    - generic [ref=e37]:
+      - generic [ref=e38]: Highlights
+      - heading "亮点速览" [level=2] [ref=e40]
+    - generic [ref=e41]:
+      - article [ref=e42]:
+        - heading "豆包大模型 全新重磅发布" [level=3] [ref=e43]: 豆包大模型全新重磅发布
+        - paragraph [ref=e44]: 全新能力、重磅模型与产品矩阵集中发布，展示大模型技术演进方向。
+      - article [ref=e45]:
+        - heading "多场景 AI Agent 前沿应用实践" [level=3] [ref=e46]: 多场景 AI Agent前沿应用实践
+        - paragraph [ref=e47]: 贴合真实产业场景，把握从单体智能走向复杂Agent体系构建路径。
+      - article [ref=e48]:
+        - heading "FORCE Topia 展区 5000㎡ 畅游体验" [level=3] [ref=e49]: FORCE Topia 展区5000㎡ 畅游体验
+        - paragraph [ref=e50]: 260+ 多元 AI 实践，感受智能从技术底座走向真实场景的更多可能。
+      - article [ref=e51]:
+        - heading "FORCE Skill 大会专属技能" [level=3] [ref=e52]: FORCE Skill大会专属技能
+        - paragraph [ref=e53]: 使用豆包工作安装，帮你看论坛、逛展台，解锁参会新体验。
+  - generic [ref=e54]:
+    - generic [ref=e55]:
+      - generic [ref=e56]:
+        - generic [ref=e57]: Agenda
+        - heading "大会日程" [level=2] [ref=e59]
+      - tablist "选择日期" [ref=e60]:
+        - tab "12.16" [selected] [ref=e61] [cursor=pointer]
+        - tab "12.17" [ref=e63] [cursor=pointer]
+        - tab "12.18" [ref=e65] [cursor=pointer]
+    - tabpanel "12.16" [ref=e67]:
+      - generic [ref=e68]:
+        - generic:
+          - generic:
+            - paragraph: 10:00 — 12:00
+            - paragraph:
+              - generic: 主论坛 · 新产品发布
+      - generic [ref=e69]:
+        - generic [ref=e70]:
+          - generic [ref=e71]:
+            - paragraph [ref=e72]: 14:00 - 17:00
+            - paragraph [ref=e73]: 分论坛
+          - list [ref=e74]:
+            - listitem [ref=e75]:
+              - generic [ref=e76]: FDE：AI Agent 深度实践论坛
+            - listitem [ref=e77]:
+              - generic [ref=e78]: 混合云专场论坛
+            - listitem [ref=e79]:
+              - generic [ref=e80]: AI Trust安全论坛
+            - listitem [ref=e81]:
+              - generic [ref=e82]: AI云原生论坛
+            - listitem [ref=e83]:
+              - generic [ref=e84]: AI+能源与交通论坛
+            - listitem [ref=e85]:
+              - generic [ref=e86]: AI+芯片半导体论坛
+            - listitem [ref=e87]:
+              - generic [ref=e88]: AI创业企业论坛
+            - listitem [ref=e89]:
+              - generic [ref=e90]: AI+教育论坛
+            - listitem [ref=e91]:
+              - generic [ref=e92]: AI+智能硬件论坛
+            - listitem [ref=e93]:
+              - generic [ref=e94]: 中国企业全球化论坛
+            - listitem [ref=e95]:
+              - generic [ref=e96]: AI+政务论坛
+            - listitem [ref=e97]:
+              - generic [ref=e98]: AI生态论坛
+            - listitem [ref=e99]:
+              - generic [ref=e100]: AI+金融论坛
+            - listitem [ref=e101]:
+              - generic [ref=e102]: AI+汽车论坛
+        - link "更多详情" [ref=e103] [cursor=pointer]:
+          - /url: /event/force-2612/agenda
+  - generic [ref=e104]:
+    - generic [ref=e105]:
+      - generic [ref=e106]: Tickets
+      - heading "报名门票" [level=2] [ref=e108]
+    - paragraph [ref=e109]: 主论坛及各分论坛现场容纳人数有限，具体以活动当天现场为准。
+    - generic [ref=e110]:
+      - article [ref=e111]:
+        - heading "全通票" [level=3] [ref=e112]
+        - generic [ref=e113]:
+          - generic [ref=e114]: ¥
+          - strong [ref=e115]: "2026"
+          - generic [ref=e116]: /张
+        - paragraph
+        - list [ref=e117]:
+          - listitem [ref=e118]:
+            - generic [ref=e119]: 三日主论坛入场权
+          - listitem [ref=e120]:
+            - generic [ref=e121]: 豆包工作X飞书 AI先锋全国大赛总决赛
+          - listitem [ref=e122]:
+            - generic [ref=e123]: 三日分论坛入场权（闭门会除外）
+          - listitem [ref=e124]:
+            - generic [ref=e125]: 展区参观
+          - listitem [ref=e126]:
+            - generic [ref=e127]: 动手实操体验
+          - listitem [ref=e128]:
+            - generic [ref=e129]: 商务午餐
+          - listitem [ref=e130]:
+            - generic [ref=e131]: 精选伴手礼（伴手礼数量有限，发完即止）
+        - button "已售罄" [disabled] [ref=e132]
+      - article [ref=e133]:
+        - heading "畅享票" [level=3] [ref=e134]
+        - generic [ref=e135]:
+          - generic [ref=e136]: ¥
+          - strong [ref=e137]: "399"
+          - generic [ref=e138]: /张
+        - paragraph
+        - list [ref=e139]:
+          - listitem [ref=e140]:
+            - generic [ref=e141]: Agent技术主论坛、GenMedia主论坛入场权
+          - listitem [ref=e142]:
+            - generic [ref=e143]: 豆包工作X飞书 AI先锋全国大赛总决赛
+          - listitem [ref=e144]:
+            - generic [ref=e145]: 三日分论坛入场权（闭门会除外）
+          - listitem [ref=e146]:
+            - generic [ref=e147]: 展区参观
+          - listitem [ref=e148]:
+            - generic [ref=e149]: 动手实操体验
+          - listitem [ref=e150]:
+            - generic [ref=e151]: 商务午餐
+          - listitem [ref=e152]:
+            - generic [ref=e153]: 精选伴手礼（伴手礼数量有限，发完即止）
+        - button "立即购票" [ref=e154] [cursor=pointer]
+      - article [ref=e155]:
+        - heading "探索票" [level=3] [ref=e156]
+        - generic [ref=e157]:
+          - generic [ref=e158]: ¥
+          - strong [ref=e159]: "0"
+          - generic [ref=e160]: /张
+        - paragraph
+        - list [ref=e161]:
+          - listitem [ref=e162]:
+            - generic [ref=e163]: 豆包工作X飞书 AI先锋全国大赛总决赛
+          - listitem [ref=e164]:
+            - generic [ref=e165]: 三日分论坛入场权（闭门会除外）
+          - listitem [ref=e166]:
+            - generic [ref=e167]: 展区参观
+          - listitem [ref=e168]:
+            - generic [ref=e169]: 动手实操体验
+        - button "立即购票" [ref=e170] [cursor=pointer]
+  - generic [ref=e171]:
+    - generic [ref=e173]:
+      - generic [ref=e174]: Skill
+      - heading "FORCE Skill" [level=2] [ref=e176]
+    - link "FORCE Skill" [ref=e187] [cursor=pointer]:
+      - /url: https://www.volcengine.com/event/force-2612/skill
+    - generic [aria-hidden]:
+      - paragraph: 了解豆包大模型最新进展
+      - paragraph: 大会现场有哪些值得体验的展区
+      - paragraph: FORCE大会发布亮点
+      - paragraph: 帮我介绍agent主论坛的最新发布内容
+    - generic:
+      - generic:
+        - paragraph:
+          - generic: 在
+          - generic: 豆包工作
+          - generic: 规划日程、 查询论坛、探索展区
+        - paragraph: 获取Al参会新体验
+      - generic [ref=e188]:
+        - generic "请阅读 https://docs.volcengine.com/docs/zh/agent-toolkit/force-skill-installation-guide.md ，按当前 Agent 支持的方式安装或更新火山引擎 Agent Toolkit，补齐 Force 大会技能所需依赖，并验证可用性。" [ref=e189]
+        - generic [ref=e190]:
+          - status
+          - button "复制" [ref=e191] [cursor=pointer]
+  - region "产品体验" [ref=e194]:
+    - generic [ref=e195]:
+      - generic [ref=e196]: Product Demos
+      - heading "产品体验" [level=2] [ref=e198]
+    - tablist "产品体验" [ref=e199]:
+      - tab "豆包大模型" [selected] [ref=e200] [cursor=pointer]
+      - tab "豆包工作" [ref=e201] [cursor=pointer]
+      - tab "Managed Agents" [ref=e202] [cursor=pointer]
+    - generic [ref=e204]:
+      - tabpanel "豆包大模型" [ref=e205]:
+        - generic [ref=e206]:
+          - img "豆包大模型" [ref=e208]
+          - heading "更强模型 更低价格 更易落地" [level=3] [ref=e209]
+          - generic [ref=e212]:
+            - generic [ref=e213]:
+              - definition [ref=e214]:
+                - strong [ref=e215]: "180"
+                - generic [ref=e216]: 万亿
+              - term [ref=e217]: 日均 tokens 使用量
+            - generic [ref=e218]:
+              - definition [ref=e219]:
+                - strong [ref=e220]: "0.15"
+                - generic [ref=e221]: 元起
+              - term [ref=e222]: 百万输入 tokens
+        - link "立即体验" [ref=e228] [cursor=pointer]:
+          - /url: https://exp.volcengine.com/ark
+      - tabpanel [aria-hidden] [ref=e229]:
+        - generic [ref=e230]:
+          - heading [level=3] [ref=e232]:
+            - generic [ref=e233]: AI新时代，我们用豆包工作
+          - list [ref=e235]:
+            - listitem [ref=e236]:
+              - generic [ref=e237]: 专业强 | PPT、Excel、网页、视觉生成能力行业领先
+            - listitem [ref=e238]:
+              - generic [ref=e239]: 懂业务 | 原生融入飞书，做事有公司的背景、用得上公司的经验
+            - listitem [ref=e240]:
+              - generic [ref=e241]: 守规矩 | 安全边界守得住，公司流程能遵循，用起来放心更安心
+        - link [ref=e245] [cursor=pointer]:
+          - /url: https://doubaoai.work
+          - text: 立即体验
+      - tabpanel [aria-hidden] [ref=e246]:
+        - generic [ref=e247]:
+          - heading [level=3] [ref=e249]:
+            - generic [ref=e250]: 全托管 Agent 服务平台
+          - list [ref=e252]:
+            - listitem [ref=e253]:
+              - generic [ref=e254]: 开箱即用｜免自建 Agent 基础设施
+            - listitem [ref=e255]:
+              - generic [ref=e256]: 双向优化｜自研Harness * 豆包大模型
+            - listitem [ref=e257]:
+              - generic [ref=e258]: 安全合规｜企业级隔离管控
+        - link [ref=e262] [cursor=pointer]:
+          - /url: https://console.volcengine.com/ark/region:cn-beijing/managed-agents/quickstart
+          - text: 立即体验
+    - status [ref=e263]: 豆包大模型
+  - generic [ref=e264]:
+    - generic [ref=e265]:
+      - generic [ref=e266]: Partners
+      - heading "合作伙伴" [level=2] [ref=e268]
+    - list [ref=e269]:
+      - listitem [ref=e270]:
+        - heading "特别合作" [level=3] [ref=e271]
+        - img "NVIDIA" [ref=e273]
+      - listitem [ref=e274]:
+        - heading "钻石合作" [level=3] [ref=e275]
+        - img "英特尔" [ref=e277]
+      - listitem [ref=e278]:
+        - heading "指定合作" [level=3] [ref=e279]
+        - img "上汽荣威" [ref=e281]
+    - generic [ref=e282]:
+      - heading "企业合作" [level=3] [ref=e283]
+      - list "企业��合作" [ref=e284]:
+        - listitem [ref=e285]:
+          - img "比亚迪" [ref=e286]
+        - listitem [ref=e287]:
+          - img "AIVA" [ref=e288]
+        - listitem [ref=e289]:
+          - img "北京同仁堂" [ref=e290]
+        - listitem [ref=e291]:
+          - img "boostmax" [ref=e292]
+        - listitem [ref=e293]:
+          - img "地瓜机器人" [ref=e294]
+        - listitem [ref=e295]:
+          - img "多尼斯" [ref=e296]
+        - listitem [ref=e297]:
+          - img "芙崽" [ref=e298]
+        - listitem [ref=e299]:
+          - img "GAMBOL" [ref=e300]
+        - listitem [ref=e301]:
+          - img "Gen Robot" [ref=e302]
+        - listitem [ref=e303]:
+          - img "极佳" [ref=e304]
+        - listitem [ref=e305]:
+          - img "光轮智能" [ref=e306]
+        - listitem [ref=e307]:
+          - img "光帆科技" [ref=e308]
+        - listitem [ref=e309]:
+          - img "海正药业" [ref=e310]
+        - listitem [ref=e311]:
+          - img "HONOR" [ref=e312]
+        - listitem [ref=e313]:
+          - img "IBM" [ref=e314]
+        - listitem [ref=e315]:
+          - img "巨日禄" [ref=e316]
+        - listitem [ref=e317]:
+          - img "君实生物" [ref=e318]
+        - listitem [ref=e319]:
+          - img "libtv" [ref=e320]
+        - listitem [ref=e321]:
+          - img "灵境" [ref=e322]
+        - listitem [ref=e323]:
+          - img "灵宇宙" [ref=e324]
+        - listitem [ref=e325]:
+          - img "瑞幸" [ref=e326]
+        - listitem [ref=e327]:
+          - img "MINISO" [ref=e328]
+        - listitem [ref=e329]:
+          - img "判判" [ref=e330]
+        - listitem [ref=e331]:
+          - img "灵初智能" [ref=e332]
+        - listitem [ref=e333]:
+          - img "阳狮集团" [ref=e334]
+        - listitem [ref=e335]:
+          - img "趣丸" [ref=e336]
+        - listitem [ref=e337]:
+          - img "认养一头牛" [ref=e338]
+        - listitem [ref=e339]:
+          - img "四川航空" [ref=e340]
+        - listitem [ref=e341]:
+          - img "synapx" [ref=e342]
+        - listitem [ref=e343]:
+          - img "Tapnow" [ref=e344]
+        - listitem [ref=e345]:
+          - img "transsion" [ref=e346]
+        - listitem [ref=e347]:
+          - img "一汽大众" [ref=e348]
+        - listitem [ref=e349]:
+          - img "星网智云" [ref=e350]
+        - listitem [ref=e351]:
+          - img "中国飞鹤" [ref=e352]
+        - listitem [ref=e353]:
+          - img "致上云" [ref=e354]
+    - generic [ref=e355]:
+      - heading "媒体合作" [level=3] [ref=e356]
+      - list "媒体合作" [ref=e357]:
+        - listitem [ref=e358]:
+          - img "新榜" [ref=e359]
+        - listitem [ref=e360]:
+          - img "第四波" [ref=e361]
+        - listitem [ref=e362]:
+          - img "极客公园" [ref=e363]
+        - listitem [ref=e364]:
+          - img "爱范儿" [ref=e365]
+        - listitem [ref=e366]:
+          - img "界面新闻" [ref=e367]
+        - listitem [ref=e368]:
+          - img "新榜" [ref=e369]
+        - listitem [ref=e370]:
+          - img "XiaoHu.Al" [ref=e371]
+        - listitem [ref=e372]:
+          - img "智东西" [ref=e373]
+        - listitem [ref=e374]:
+          - img "虚实传媒" [ref=e375]
+  - region "往期大会回顾" [ref=e376]:
+    - generic [ref=e377]:
+      - generic [ref=e378]: Past Events
+      - heading "往期回顾" [level=2] [ref=e380]
+    - generic [ref=e382]:
+      - link "2026.06" [ref=e383]:
+        - /url: https://www.volcengine.com/event/force-2606
+      - link "2025.12" [ref=e385]:
+        - /url: https://www.volcengine.com/event/force-2512
+      - link [aria-hidden] [ref=e387]:
+        - /url: https://www.volcengine.com/event/force-2506
+      - link [aria-hidden] [ref=e389]:
+        - /url: https://www.volcengine.com/event/force-2412
+      - link [aria-hidden] [ref=e391]:
+        - /url: https://www.volcengine.com/event/force-2405
+      - link [aria-hidden] [ref=e393]:
+        - /url: https://www.volcengine.com/event/force-spring
+      - link [aria-hidden] [ref=e395]:
+        - /url: https://www.volcengine.com/event/force?lark_media_auto_play=true&utm_source=social&utm_medium=yaoqinghan&utm_term=force_conference_2022&utm_campaign=20220712&utm_content=hsyq
+    - generic [ref=e397]:
+      - generic [ref=e398]:
+        - button "上一届大会" [disabled] [ref=e399]
+        - button "下一届大会" [ref=e401] [cursor=pointer]
+      - paragraph [ref=e403]: "2026.06"

@@ -4580,14 +4580,84 @@ function NotificationCenter() {
 // ANNOUNCEMENT MANAGEMENT (公告管理)
 // ────────────────────────────────────────
 
+// ── 公告定时 / 重复发布：时间计算 ──
+const ANN_PLAN_LABEL = { daily: '每天', weekly: '每周', monthly: '每月' };
+
+const annFmtYMD = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const annFmtMinute = (d) => `${annFmtYMD(d)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+// 按月递增：anchorDay 为开始日期的日号，当月无对应日号时落在当月最后一天
+const annAddMonths = (d, n, anchorDay) => {
+  const day = anchorDay || d.getDate();
+  const next = new Date(d.getFullYear(), d.getMonth() + n, 1, d.getHours(), d.getMinutes(), 0, 0);
+  const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+  next.setDate(Math.min(day, lastDay));
+  return next;
+};
+
+// 解析「YYYY-MM-DD HH:mm」
+const annParseMinute = (s) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || '');
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0);
+};
+
+// 根据「持续时间（起止日期）、定时计划（日/周/月）、发布时间（时:分）」
+// 生成持续时间内（含首尾当天）的每次发布时间点：
+//   日计划：从开始日期起每天发布；
+//   周计划：从开始日期起每 7 天发布一次；
+//   月计划：从开始日期起每月发布一次（无对应日号取当月最后一天）。
+const annBuildSchedule = ({ startDate, endDate, plan, time }) => {
+  if (!startDate || !endDate || !time || !ANN_PLAN_LABEL[plan]) return [];
+  const [sy, sm, sd] = startDate.split('-').map(Number);
+  const [ey, em, ed] = endDate.split('-').map(Number);
+  const [hh, mm] = time.split(':').map(Number);
+  if (!sy || !sm || !sd || !ey || !em || !ed || isNaN(hh) || isNaN(mm)) return [];
+  const winEnd = new Date(ey, em - 1, ed, 23, 59, 59, 0);
+  let cur = new Date(sy, sm - 1, sd, hh, mm, 0, 0);
+  const out = [];
+  let guard = 0;
+  while (cur <= winEnd && guard < 400) {
+    out.push(new Date(cur));
+    if (plan === 'daily') cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1, hh, mm, 0, 0);
+    else if (plan === 'weekly') cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 7, hh, mm, 0, 0);
+    else cur = annAddMonths(cur, 1, sd);
+    guard++;
+  }
+  return out;
+};
+
+const annDefaultScheduleForm = () => {
+  const now = new Date();
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+  // scheduled=false：普通发布（立即生效）；开启后再配置持续时间 / 定时计划 / 发布时间
+  return { scheduled: false, durationStart: annFmtYMD(now), durationEnd: annFmtYMD(end), schedulePlan: 'daily', publishTime: '09:00' };
+};
+
+// 记录状态：待发布记录到达发布时间后自动视为已发布
+const annStatusOf = (a) => {
+  if (a.status === '待发布' && a.publishTime) {
+    const t = annParseMinute(a.publishTime);
+    if (t && t <= new Date()) return '已发布';
+  }
+  return a.status || '已发布';
+};
+
+const annScheduleLabel = (a) => {
+  if (!a || !a.schedulePlan) return '—';
+  const range = a.durationStart ? `${a.durationStart} ~ ${a.durationEnd || '—'}` : `至 ${a.durationEnd || '—'}`;
+  return `${ANN_PLAN_LABEL[a.schedulePlan] || ''} ${a.scheduleTime || ''} · ${range}`.trim();
+};
+
 function AnnouncementManagement({ userRole, roleTown }) {
   const isDistrict = userRole === 'R01';
   const [announcements, setAnnouncements] = useState(MOCK.announcements);
   const [templates, setTemplates] = useState(MOCK.announcementTemplates);
   const [showComposer, setShowComposer] = useState(false);
   const [detailId, setDetailId] = useState(null);
-  const [form, setForm] = useState({ title: '', scope: '全区', scopeTowns: [], scopeGroupIds: [], content: '', repeatType: 'none', repeatStart: '', repeatEnd: '' });
+  const [form, setForm] = useState({ title: '', scope: '全区', scopeTowns: [], scopeGroupIds: [], content: '', ...annDefaultScheduleForm() });
   const [editingId, setEditingId] = useState(null);
+  const [editingGroupId, setEditingGroupId] = useState(null); // 正在编辑的重复发布分组
   const [toast, setToast] = useState(null);
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 2400); };
 
@@ -4607,9 +4677,10 @@ function AnnouncementManagement({ userRole, roleTown }) {
   const groupCount = (g) => groupMembersOf(g, MOCK.enterprises).length;
 
   const resetForm = () => {
-    setForm({ title: '', scope: isDistrict ? '全区' : roleTown, scopeTowns: [], scopeGroupIds: [], content: '', repeatType: 'none', repeatStart: '', repeatEnd: '' });
+    setForm({ title: '', scope: isDistrict ? '全区' : roleTown, scopeTowns: [], scopeGroupIds: [], content: '', ...annDefaultScheduleForm() });
     setAppliedTplId('');
     setEditingId(null);
+    setEditingGroupId(null);
   };
 
   const handleOpenComposer = () => {
@@ -4624,12 +4695,15 @@ function AnnouncementManagement({ userRole, roleTown }) {
       scopeTowns: ann.scopeTowns || [],
       scopeGroupIds: ann.scopeGroupIds || [],
       content: ann.content,
-      repeatType: ann.repeatType || 'none',
-      repeatStart: ann.repeatStart || '',
-      repeatEnd: ann.repeatEnd || '',
+      scheduled: !!ann.schedulePlan,
+      durationStart: ann.durationStart || annDefaultScheduleForm().durationStart,
+      durationEnd: ann.durationEnd || annDefaultScheduleForm().durationEnd,
+      schedulePlan: ann.schedulePlan || 'daily',
+      publishTime: ann.scheduleTime || (ann.publishTime ? ann.publishTime.slice(11, 16) : '09:00'),
     });
     setAppliedTplId('');
     setEditingId(ann.id);
+    setEditingGroupId(ann.groupId || null);
     setShowComposer(true);
   };
 
@@ -4678,35 +4752,92 @@ function AnnouncementManagement({ userRole, roleTown }) {
     if (form.scope === '自定义分组' && form.scopeGroupIds.length === 0) { showToast('请至少选择一个分组'); return; }
     const scopeText = form.scope === '全区' ? '全区' : form.scope === '自定义镇' ? '自定义镇' : form.scope === '自定义分组' ? '自定义分组' : form.scope;
     const groupNames = form.scope === '自定义分组' ? form.scopeGroupIds.map(id => (MOCK.groups.find(g => g.id === id) || {}).name).filter(Boolean).join('、') : '';
-    const payload = {
+    const base = {
       title: form.title.trim(),
       scope: scopeText,
       scopeTowns: form.scope === '自定义镇' ? form.scopeTowns : (form.scope === '全区' || form.scope === '自定义分组' ? [] : [form.scope]),
       scopeGroupIds: form.scope === '自定义分组' ? form.scopeGroupIds : [],
       scopeGroupNames: groupNames,
       content: form.content.trim(),
-      repeatType: form.repeatType,
-      repeatStart: form.repeatStart,
-      repeatEnd: form.repeatEnd,
     };
-    if (editingId) {
-      setAnnouncements(announcements.map(a => a.id === editingId ? { ...a, ...payload } : a));
+
+    // 历史普通公告（非重复发布分组）：仅更新内容与范围
+    if (editingId && !editingGroupId) {
+      setAnnouncements(announcements.map(a => a.id === editingId ? { ...a, ...base } : a));
       setShowComposer(false);
       resetForm();
       showToast('公告已更新');
-    } else {
-      const newAnn = {
-        id: 'ANC' + String(announcements.length + 1).padStart(3, '0'),
-        ...payload,
+      return;
+    }
+
+    const now = new Date();
+    const nowCreate = `${annFmtYMD(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+
+    // 定时发布为可选项：未开启则立即发布，仅生成一条记录
+    if (!form.scheduled) {
+      let maxId = 0;
+      announcements.forEach(a => { const m = /^ANC(\d+)/.exec(a.id || ''); if (m) maxId = Math.max(maxId, Number(m[1])); });
+      const rec = {
+        id: 'ANC' + String(maxId + 1).padStart(3, '0'),
+        ...base,
         source: sourceLabel,
-        createTime: new Date().toLocaleString('zh-CN'),
-        status: '已发布',
         author: authorLabel,
+        createTime: nowCreate,
+        publishTime: annFmtMinute(now),
+        status: '已发布',
       };
-      setAnnouncements([newAnn, ...announcements]);
+      if (editingGroupId) {
+        // 原为重复公告，关闭定时后改为单条立即发布记录
+        setAnnouncements([rec, ...announcements.filter(a => a.groupId !== editingGroupId)]);
+        showToast('公告已更新');
+      } else {
+        setAnnouncements([rec, ...announcements]);
+        showToast('公告发布成功');
+      }
       setShowComposer(false);
       resetForm();
-      showToast('公告发布成功');
+      return;
+    }
+
+    // 定时 / 重复发布配置校验
+    if (!form.durationStart) { showToast('请选择开始日期'); return; }
+    if (!form.durationEnd) { showToast('请选择结束日期'); return; }
+    if (form.durationStart > form.durationEnd) { showToast('开始日期不能晚于结束日期'); return; }
+    if (form.durationEnd < annFmtYMD(new Date())) { showToast('结束日期不能早于今天'); return; }
+    if (!form.publishTime) { showToast('请选择发布时间'); return; }
+    const slots = annBuildSchedule({ startDate: form.durationStart, endDate: form.durationEnd, plan: form.schedulePlan, time: form.publishTime });
+    if (slots.length === 0) { showToast('当前定时设置没有可发布的日期，请调整起止时间'); return; }
+
+    const targetGroupId = editingGroupId || ('AG' + Date.now());
+    let maxId = 0;
+    announcements.forEach(a => { const m = /^ANC(\d+)/.exec(a.id || ''); if (m) maxId = Math.max(maxId, Number(m[1])); });
+    const records = slots.map((dt, i) => ({
+      id: 'ANC' + String(maxId + 1 + i).padStart(3, '0'),
+      groupId: targetGroupId,
+      ...base,
+      source: sourceLabel,
+      author: authorLabel,
+      createTime: nowCreate,
+      publishTime: annFmtMinute(dt),
+      durationStart: form.durationStart,
+      durationEnd: form.durationEnd,
+      schedulePlan: form.schedulePlan,
+      scheduleTime: form.publishTime,
+      status: dt <= now ? '已发布' : '待发布',
+    }));
+
+    if (editingGroupId) {
+      // 编辑重复公告：重新生成该分组下的全部发布记录
+      const rest = announcements.filter(a => a.groupId !== editingGroupId);
+      setAnnouncements([...records, ...rest]);
+      setShowComposer(false);
+      resetForm();
+      showToast(`公告已更新，共生成 ${records.length} 条发布记录`);
+    } else {
+      setAnnouncements([...records, ...announcements]);
+      setShowComposer(false);
+      resetForm();
+      showToast(`已生成 ${records.length} 条公告发布记录`);
     }
   };
 
@@ -4728,18 +4859,17 @@ function AnnouncementManagement({ userRole, roleTown }) {
   };
   const scopeColor = (a) => a.scope === '全区' ? 'blue' : a.scope === '自定义镇' ? 'orange' : a.scope === '自定义分组' ? 'indigo' : 'green';
 
-  const repeatLabel = (a) => {
-    const t = a.repeatType || 'none';
-    if (t === 'none') return '不重复';
-    if (t === 'daily') return '每天重复';
-    if (t === 'weekly') return '每周重复';
-    if (t === 'monthly') return '每月重复';
-    if (t === 'custom') {
-      const range = (a.repeatStart && a.repeatEnd) ? `${a.repeatStart} ~ ${a.repeatEnd}` : '';
-      return range || '自定义重复';
-    }
-    return '不重复';
-  };
+  const repeatLabel = annScheduleLabel;
+
+  // 当前表单的定时预览（用于配置区提示与提交校验）
+  const previewSlots = annBuildSchedule({ startDate: form.durationStart, endDate: form.durationEnd, plan: form.schedulePlan, time: form.publishTime });
+  const previewDays = (() => {
+    if (!form.durationStart || !form.durationEnd) return 0;
+    const start = annParseMinute(`${form.durationStart} 00:00`);
+    const end = annParseMinute(`${form.durationEnd} 00:00`);
+    if (!start || !end || end < start) return 0;
+    return Math.round((end - start) / 86400000) + 1;
+  })();
 
   const detail = announcements.find(a => a.id === detailId);
 
@@ -4764,8 +4894,8 @@ function AnnouncementManagement({ userRole, roleTown }) {
       {/* List */}
       <div className="bg-white rounded-lg border border-slate-200 flex-1 flex flex-col overflow-hidden">
         <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
-          <span className="text-sm font-semibold text-ink">已发布公告</span>
-          <span className="text-[11px] text-ink-muted">共 {announcements.length} 条</span>
+          <span className="text-sm font-semibold text-ink">公告列表</span>
+          <span className="text-[11px] text-ink-muted">共 {announcements.length} 条{announcements.some(a => a.groupId) ? ' · 重复公告按发布时间逐条生成记录' : ''}</span>
         </div>
         <div className="overflow-y-auto flex-1">
           <table className="w-full text-sm">
@@ -4777,23 +4907,25 @@ function AnnouncementManagement({ userRole, roleTown }) {
                 <th className="text-left px-4 py-3 text-[11px] font-semibold text-ink-muted uppercase tracking-wider">发布人</th>
                 <th className="text-left px-4 py-3 text-[11px] font-semibold text-ink-muted uppercase tracking-wider">发布时间</th>
                 <th className="text-left px-4 py-3 text-[11px] font-semibold text-ink-muted uppercase tracking-wider">状态</th>
-                <th className="text-left px-4 py-3 text-[11px] font-semibold text-ink-muted uppercase tracking-wider">重复时间</th>
+                <th className="text-left px-4 py-3 text-[11px] font-semibold text-ink-muted uppercase tracking-wider">定时计划</th>
                 <th className="text-left px-4 py-3 text-[11px] font-semibold text-ink-muted uppercase tracking-wider">操作</th>
               </tr>
             </thead>
             <tbody>
-              {announcements.map(a => (
+              {announcements.map(a => {
+                const st = annStatusOf(a);
+                return (
                 <tr key={a.id} className="table-row border-b border-slate-100 last:border-0 hover:bg-slate-50 cursor-pointer" onClick={() => setDetailId(a.id)}>
-                  <td className="px-4 py-3 text-xs font-medium text-ink max-w-[320px] truncate">{a.title}</td>
+                  <td className="px-4 py-3 text-xs font-medium text-ink max-w-[300px] truncate">{a.title}</td>
                   <td className="px-4 py-3 text-xs text-ink-secondary">{a.source}</td>
                   <td className="px-4 py-3">
                     <Badge color={scopeColor(a)}>{scopeDisplay(a)}</Badge>
                   </td>
                   <td className="px-4 py-3 text-xs text-ink-secondary">{a.author}</td>
-                  <td className="px-4 py-3 text-xs font-mono text-ink-secondary">{a.createTime}</td>
-                  <td className="px-4 py-3"><Badge color="green">{a.status}</Badge></td>
+                  <td className="px-4 py-3 text-xs font-mono text-ink-secondary">{a.publishTime || a.createTime}</td>
+                  <td className="px-4 py-3"><Badge color={st === '已发布' ? 'green' : 'yellow'} dot={st === '待发布'}>{st}</Badge></td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs ${(a.repeatType && a.repeatType !== 'none') ? 'text-gov-700 font-medium' : 'text-ink-muted'}`}>{repeatLabel(a)}</span>
+                    <span className={`text-xs ${a.schedulePlan ? 'text-gov-700 font-medium' : 'text-ink-muted'}`}>{repeatLabel(a)}</span>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -4807,7 +4939,8 @@ function AnnouncementManagement({ userRole, roleTown }) {
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
               {announcements.length === 0 && (
                 <tr><td colSpan="8" className="text-center py-12 text-ink-muted text-xs">暂无公告</td></tr>
               )}
@@ -4949,43 +5082,105 @@ function AnnouncementManagement({ userRole, roleTown }) {
                 />
               </div>
 
-              {/* 重复时间 */}
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1.5">重复时间</label>
-                <div className="flex gap-2 mb-2 flex-wrap">
-                  {[
-                    { key: 'none', label: '不重复' },
-                    { key: 'daily', label: '每天' },
-                    { key: 'weekly', label: '每周' },
-                    { key: 'monthly', label: '每月' },
-                    { key: 'custom', label: '自定义' },
-                  ].map(opt => (
-                    <button
-                      key={opt.key}
-                      onClick={() => setForm({ ...form, repeatType: opt.key })}
-                      className={`px-3 py-1.5 text-xs rounded-md border transition-colors ${form.repeatType === opt.key ? 'bg-gov-600 text-white border-gov-600' : 'bg-white text-ink-secondary border-slate-200 hover:bg-slate-50'}`}
-                    >{opt.label}</button>
-                  ))}
+              {/* 定时与重复发布 */}
+              {editingId && !editingGroupId ? (
+                <div className="border border-slate-200 rounded-lg p-4 bg-slate-50/50 text-xs text-ink-muted leading-relaxed">
+                  该公告为普通发布记录，不支持修改定时计划；如需定时或重复发布，请点击「新建公告」。
                 </div>
-                {form.repeatType === 'custom' && (
-                  <div className="flex items-center gap-2 text-xs text-ink-secondary bg-slate-50 border border-slate-200 rounded-md px-3 py-2 flex-wrap">
-                    <span className="shrink-0 font-medium text-ink">指定日期</span>
-                    <input
-                      type="date"
-                      value={form.repeatStart}
-                      onChange={e => setForm({ ...form, repeatStart: e.target.value })}
-                      className="text-sm border border-slate-200 rounded-md px-2 py-1.5 outline-none focus:border-gov-400 bg-white"
-                    />
-                    <span>至</span>
-                    <input
-                      type="date"
-                      value={form.repeatEnd}
-                      onChange={e => setForm({ ...form, repeatEnd: e.target.value })}
-                      className="text-sm border border-slate-200 rounded-md px-2 py-1.5 outline-none focus:border-gov-400 bg-white"
-                    />
+              ) : (
+              <div className="border border-slate-200 rounded-lg p-4 bg-slate-50/50 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-semibold text-ink">定时 / 重复发布 <span className="font-normal text-ink-muted">（可选）</span></div>
+                    <div className="text-[10px] text-ink-muted mt-0.5">
+                      {form.scheduled ? '开启后，将按持续时间、定时计划与发布时间逐条生成发布记录' : '未开启：点击「发布公告」后立即发布，仅生成 1 条已发布记录'}
+                    </div>
+                    {editingGroupId && form.scheduled && <div className="text-[10px] text-amber-600 mt-0.5">保存后将按新计划重新生成该公告的全部发布记录</div>}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, scheduled: !form.scheduled })}
+                    className={`relative shrink-0 mt-0.5 w-9 h-5 rounded-full transition-colors ${form.scheduled ? 'bg-gov-600' : 'bg-slate-300'}`}
+                    title={form.scheduled ? '点击关闭定时发布' : '点击开启定时发布'}
+                  >
+                    <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${form.scheduled ? 'translate-x-4' : 'translate-x-0'}`}></span>
+                  </button>
+                </div>
+
+                {form.scheduled && (
+                <>
+                {/* ① 持续时间（起止时间，到天） */}
+                <div>
+                  <label className="block text-[11px] font-medium text-ink-secondary mb-1">持续时间（起止时间，到天）</label>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <input
+                      type="date"
+                      value={form.durationStart}
+                      onChange={e => setForm({ ...form, durationStart: e.target.value })}
+                      className="text-sm border border-slate-200 rounded-md px-2.5 py-1.5 outline-none focus:border-gov-400 bg-white"
+                    />
+                    <span className="text-xs text-ink-muted">至</span>
+                    <input
+                      type="date"
+                      value={form.durationEnd}
+                      min={form.durationStart || annFmtYMD(new Date())}
+                      onChange={e => setForm({ ...form, durationEnd: e.target.value })}
+                      className="text-sm border border-slate-200 rounded-md px-2.5 py-1.5 outline-none focus:border-gov-400 bg-white"
+                    />
+                    {previewDays > 0 && <span className="text-xs text-gov-700 bg-gov-50 border border-gov-100 rounded px-1.5 py-0.5">共 {previewDays} 天</span>}
+                  </div>
+                  <div className="text-[10px] text-ink-muted mt-1">开始日期与结束日期均包含当天</div>
+                </div>
+
+                {/* ② 定时计划（日、周、月） */}
+                <div>
+                  <label className="block text-[11px] font-medium text-ink-secondary mb-1">定时计划</label>
+                  <div className="flex gap-2">
+                    {[
+                      { key: 'daily', label: '日', sub: '每天' },
+                      { key: 'weekly', label: '周', sub: '每周' },
+                      { key: 'monthly', label: '月', sub: '每月' },
+                    ].map(opt => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => setForm({ ...form, schedulePlan: opt.key })}
+                        className={`flex-1 px-3 py-2 text-xs rounded-md border transition-colors ${form.schedulePlan === opt.key ? 'bg-gov-600 text-white border-gov-600' : 'bg-white text-ink-secondary border-slate-200 hover:bg-slate-50'}`}
+                      >
+                        <span className="font-semibold">{opt.label}</span>
+                        <span className={`ml-1 ${form.schedulePlan === opt.key ? 'text-white/80' : 'text-ink-muted'}`}>{opt.sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* ③ 发布时间（自定义，精确到分） */}
+                <div>
+                  <label className="block text-[11px] font-medium text-ink-secondary mb-1">发布时间（自定义，精确到分）</label>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <input
+                      type="time"
+                      step={60}
+                      value={form.publishTime}
+                      onChange={e => setForm({ ...form, publishTime: e.target.value })}
+                      className="text-sm border border-slate-200 rounded-md px-2.5 py-1.5 outline-none focus:border-gov-400 bg-white"
+                    />
+                    <span className="text-xs text-ink-muted">24 小时制，精确到分</span>
+                  </div>
+                </div>
+
+                {/* 生成预览 */}
+                <div className="text-[11px] text-ink-muted border-t border-slate-200 pt-3 leading-relaxed">
+                  {previewSlots.length > 0 ? (
+                    <>预计生成 <span className="font-semibold text-gov-700">{previewSlots.length}</span> 条发布记录：{annFmtMinute(previewSlots[0])} ~ {annFmtMinute(previewSlots[previewSlots.length - 1])}</>
+                  ) : (
+                    <span className="text-amber-600">当前持续时间与定时计划下没有可发布的日期，请调整</span>
+                  )}
+                </div>
+                </>
                 )}
               </div>
+              )}
 
               {/* Actions */}
               <div className="flex gap-3 pt-2">
@@ -5016,9 +5211,19 @@ function AnnouncementManagement({ userRole, roleTown }) {
                 <span className="px-2 py-0.5 rounded bg-slate-50 border border-slate-200">来源：{detail.source}</span>
                 <Badge color={scopeColor(detail)}>{scopeDisplay(detail)}</Badge>
                 <span>发布人：{detail.author}</span>
-                <span className={`px-2 py-0.5 rounded border ${(detail.repeatType && detail.repeatType !== 'none') ? 'bg-gov-50 border-gov-200 text-gov-700' : 'bg-slate-50 border-slate-200'}`}>重复：{repeatLabel(detail)}</span>
+                <Badge color={annStatusOf(detail) === '已发布' ? 'green' : 'yellow'} dot={annStatusOf(detail) === '待发布'}>{annStatusOf(detail)}</Badge>
               </div>
-              <div className="text-[11px] text-ink-muted">{detail.createTime}</div>
+              <div className="flex items-center gap-4 text-[11px] text-ink-muted flex-wrap">
+                <span>本条发布时间：<span className="font-mono text-ink-secondary">{detail.publishTime || detail.createTime}</span></span>
+                <span>创建时间：{detail.createTime}</span>
+              </div>
+              {detail.schedulePlan && (
+                <div className="flex items-center gap-4 text-[11px] text-ink-muted flex-wrap bg-slate-50 border border-slate-200 rounded-md px-3 py-2">
+                  <span>持续时间：<span className="text-ink font-medium">{detail.durationStart || '—'} 至 {detail.durationEnd}</span>（含首尾当天）</span>
+                  <span>定时计划：<span className="text-ink font-medium">{detail.schedulePlan === 'daily' ? '日（每天）' : detail.schedulePlan === 'weekly' ? '周（每周）' : '月（每月）'}</span></span>
+                  <span>发布时间：<span className="text-ink font-medium font-mono">{detail.scheduleTime}</span></span>
+                </div>
+              )}
               <div className="border-t border-slate-100 pt-4">
                 <div className="text-xs text-ink leading-relaxed whitespace-pre-wrap">{detail.content}</div>
               </div>

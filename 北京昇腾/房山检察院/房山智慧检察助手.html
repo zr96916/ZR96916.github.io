@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>房山智慧检察助手</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#f3f8ff,#f8fbff 55%,#e4effc);min-height:100vh;color:#142b50;font:15px/1.6 "Microsoft YaHei",sans-serif}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:9px 14px}
+button:hover{background:#e8f1ff}
+button:focus-visible{outline:3px solid #72a8ff}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+canvas{position:fixed;bottom:0;width:100%;height:29vh;z-index:-1}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between}
+header{padding:17px 4%;border-bottom:1px solid #dfe9f6;background:#ffffffa6}
+strong{display:flex;align-items:center;gap:12px;font-size:19px}
+strong svg{background:#225bc6;color:white;padding:7px;width:38px;height:38px;border-radius:12px}
+header button{font-size:14px}
+main{width:min(900px,91%);margin:clamp(42px,12vh,160px) auto 40px}
+h1{text-align:center;font-size:clamp(26px,4vw,39px);margin:0;letter-spacing:1px}
+h1 span{color:#225dc8}
+.sub{text-align:center;color:#617490;margin:10px 0 32px;font-size:16px}
+form{background:#fff;border:1px solid #a9c9fa;border-radius:22px;padding:19px 21px;box-shadow:0 12px 40px #3664b215,0 0 0 5px #d9e9ff61}
+form:focus-within{border-color:#5089ed}
+textarea{border:0;outline:none;resize:none;width:100%;height:85px;font-size:17px;padding:5px}
+textarea::placeholder{color:#8c9bb1}
+#mode{color:#215bbd;background:#eef5ff;font-size:14px}
+#send{color:white;background:#225eca;border-radius:50%;width:43px;height:43px;padding:0}
+#send:hover{background:#164394}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0}
+#cards button{position:relative;background:#ffffffed;display:block;border:1px solid #dce6f4;padding:19px;text-align:left;border-radius:16px;box-shadow:0 4px 10px #183a7205}
+#cards button:hover,#cards button[aria-pressed=true]{border-color:#699ae7;box-shadow:0 6px 18px #2b5aa313}
+#cards svg{display:block;width:39px;height:39px;padding:8px;background:var(--tint);color:var(--ink);border-radius:11px;margin-bottom:11px}
+#cards b{font-size:16px}
+small{display:block;color:#60738f;font-size:13px;margin-top:4px}
+#cards button:after{content:'↗';position:absolute;right:17px;top:17px;color:#8195af;font-size:18px}
+footer{justify-content:center;color:#536c90;font-size:13px;padding:12px}
+article,dialog{background:white;border:1px solid #dce6f4;border-radius:16px;padding:22px}
+article{margin-bottom:22px;overflow-wrap:anywhere}
+article p{white-space:pre-line;margin-bottom:0}
+h2{font-size:18px;margin:0}
+dialog{width:min(460px,92%);max-height:75vh;color:inherit}
+dialog::backdrop{background:#102e5540}
+#list button{display:block;text-align:left;width:100%;overflow-wrap:anywhere;border-top:1px solid #e8eef7;margin-top:10px}
+@media(max-width:700px){#cards{grid-template-columns:1fr 1fr;gap:10px}#cards button{padding:13px}strong{font-size:15px;gap:6px}header button{padding:7px;font-size:13px}header button svg{display:none}main{margin-top:48px}.sub{font-size:14px}textarea{font-size:16px}form{padding:14px}small{font-size:12px}}
+.work{width:min(1320px,94%);margin:22px auto;display:grid;grid-template-columns:285px minmax(0,1fr);gap:16px;align-items:start}
+.work h1,.work .sub,.work footer{display:none}
+.work #cards{grid-area:1/1/2/3;margin:0;gap:8px}
+.work #cards button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px}
+.work #cards svg{margin:0;width:32px;height:32px;padding:6px}
+.work #cards small,.work #cards button:after{display:none}
+.work #cards button[aria-pressed=true]{background:#e7f0ff;color:#134eaf}
+.work article{grid-area:2/1;margin:0;font-size:14px}
+.work form{grid-area:3/1;padding:12px;border-radius:14px}
+.work textarea{font-size:14px}
+#desk{grid-area:2/2/5/3;min-width:0}
+#desk section{background:#fff;border:1px solid #dae5f3;border-radius:16px;padding:clamp(14px,2vw,28px)}
+#desk h2{font-size:22px}
+#desk .row{flex-wrap:wrap;gap:8px}
+#desk h3{font-size:16px;margin:0 0 14px}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:22px}
+.box{border:1px solid #dfe8f4;padding:18px;border-radius:12px;min-width:0}
+.box:first-child{background:#f6f9fe}
+#desk :is(input,textarea,select){display:block;border:1px solid #cbd9eb;background:white;padding:10px;border-radius:8px;width:100%;margin:6px 0 14px;font:inherit;color:inherit}
+#desk select{width:auto;max-width:100%;margin:0}
+#desk textarea{resize:vertical;min-height:100px}
+#desk button{background:#eaf2ff;color:#1f56ab;margin:4px 3px 4px 0;font-size:14px}
+#desk .primary,#desk button.active{background:#205bc3;color:white}
+#desk output{display:block;color:#126e62;margin-top:12px}
+.map{position:relative;height:235px}
+.map button{position:absolute;inset:0;width:100%;height:100%;background:#cae1ff!important;color:#163962!important;font-weight:bold}
+.map button:nth-child(1){clip-path:polygon(2% 32%,32% 3%,60% 14%,50% 48%,36% 58%,11% 53%);padding:0 40% 27% 0}
+.map button:nth-child(2){clip-path:polygon(61% 14%,86% 9%,98% 43%,81% 77%,51% 49%);padding:0 0 12% 47%;background:#95c3fc!important}
+.map button:nth-child(3){clip-path:polygon(11% 54%,36% 59%,50% 50%,80% 78%,47% 99%,22% 90%);padding:32% 19% 0 0}
+.map button.active,.map button:hover{background:#245ab6!important;color:white!important}
+.bar{background:#eaf1fa;margin:6px 0 20px;border-radius:4px}
+.bar div{height:12px;background:#367ade;border-radius:4px}
+@media(max-width:960px){.work{display:flex;flex-direction:column}.work>*{width:100%}.work #cards{grid-template-columns:1fr 1fr}.work #cards b{font-size:14px}.work #cards button{padding:6px;gap:5px}.work article{padding:12px}.work form{order:4}.split{grid-template-columns:1fr}.map{max-width:350px;margin:auto}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<header><strong id="brand">房山智慧检察助手</strong><div><button id="history">历史任务</button><button id="reset">新建任务</button></div></header>
+<main>
+<h1>您好，今天想处理<span>哪项工作？</span></h1>
+<p class="sub">直接描述需求，或选择下方业务场景试用</p>
+<article hidden aria-live="polite"><div class="row"><h2></h2><small>模拟结果</small></div><small id="question"></small><p id="answer"></p></article>
+<form>
+<textarea aria-label="工作需求" placeholder="例如，帮我分析一季度各街镇盗窃案件的受理情况" maxlength="1000"></textarea>
+<div class="row"><button type="button" id="mode" title="切换回自动识别">自动识别</button><button id="send" aria-label="发送需求"></button></div>
+</form>
+<div id="cards"></div><div id="desk" hidden></div>
+<footer>演示模式 · 使用虚构数据 · 任务仅在本页暂存</footer>
+</main>
+<dialog><div class="row"><h2>本次访问的任务</h2><button id="close">关闭</button></div><div id="list"></div></dialog>
+<script>
+const find = selector => document.querySelector(selector);
+const icon = path => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+find('#brand').insertAdjacentHTML('afterbegin',icon('M12 3v17M6 21h12M3 7l9-2 9 2M5 7l-4 8h8L5 7M19 7l-4 8h8l-4-8M1 15q4 5 8 0M15 15q4 5 8 0'));
+find('#history').insertAdjacentHTML('afterbegin',icon('M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2'));
+find('#reset').insertAdjacentHTML('afterbegin',icon('M12 4v16M4 12h16'));
+find('#send').innerHTML=icon('M12 20V4M5 11l7-7 7 7');
+const scenes=[
+  {name:'区域态势分析',hint:'查趋势、看区域分布',color:'#2268d6',bg:'#e9f2ff',path:'M3 3v18h18M7 17v-4m6 4V9m6 8V6M6 9l5-4 4 1 5-4',match:/态势|街镇|统计|趋势|盗窃|同比|分布/,example:'分析一季度各街镇盗窃案件的受理情况',result:'一季度共受理盗窃案件 32 件，按案件编号去重。按案发地划分，甲街镇 16 件，乙街镇 10 件，丙街镇 6 件。甲街镇占总量的 50%。'},
+  {name:'文书要素审查',hint:'核对要素、定位原文',color:'#6854ca',bg:'#f0edff',path:'M14 2H5v20h14V7l-5-5v6h5M8 12h5m-5 4 2 2 5-5',match:/文书|报告审查|要素|校对|指引/,example:'检查示例审查报告中的证据分析要素',result:'已定位至第三部分第 2 段。原文提到“两份笔录对交付时间的表述存在差异”。请承办人复核后文是否说明采信理由。'},
+  {name:'信访智能梳理',hint:'提取诉求、辅助登记',color:'#007e87',bg:'#e1f6f6',path:'M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2M7 9h10M7 13h6',match:/信访|接访|投诉|诉求|来信/,example:'梳理示例来信中的主要诉求和待补材料',result:'来信人希望查询上周递交材料的办理进度。建议归入程序咨询。来信未注明受理编号，登记前请核实递交渠道与日期。'},
+  {name:'生态监督研判',hint:'查看点位、复核线索',color:'#278451',bg:'#e6f6ea',path:'M4 16C1 5 15 7 20 2c2 12-3 21-13 17M3 22 16 9M10 15v-4m0 4h5',match:/生态|矿|点位|倾倒|线索/,example:'查看示例生态监督点位的待核查线索',result:'点位甲有 1 条待复核记录。夜间影像存在遮挡，无法确认装载状态。建议查看原始记录后填写核查意见。'}
+];
+const input=find('textarea'), tasks=[], panel=find('article'), dialog=find('dialog');
+let selected=-1;
+function selectScene(i){
+  selected=i;
+  find('#mode').textContent=i<0?'✧ 自动识别':scenes[i].name+' ×';
+  [...find('#cards').children].forEach((button,index)=>button.setAttribute('aria-pressed',index===i));
+}
+scenes.forEach((s,i)=>{
+  const button=document.createElement('button');
+  button.style.setProperty('--ink',s.color);
+  button.style.setProperty('--tint',s.bg);
+  button.innerHTML=icon(s.path)+'<div><b>'+s.name+'</b><small>进入工作台 →</small></div>';
+  button.onclick=()=>location.hash='desk-'+i;
+  find('#cards').append(button);
+});
+function show(task){
+  panel.hidden=false;
+  find('article h2').textContent=task.title;
+  find('#question').textContent=task.query;
+  find('#answer').textContent=task.text;
+}
+const desk=find('#desk');
+const titles=['区域态势驾驶舱','文书审查工作台','信访接访工作台','生态线索复核台'];
+function buildDesk(i){
+  const page=document.createElement('section');
+  page.innerHTML='<div class="row"><div><h2>'+titles[i]+'</h2><small>演示数据 · 本页暂存</small></div><button class="home">返回首页</button></div><div class="split"><div class="box"></div><div class="box"></div></div><output aria-live="polite"></output>';
+  page.querySelector('.home').onclick=()=>location.hash='home';
+  const [left,right]=page.querySelectorAll('.box');
+  const status=page.querySelector('output');
+  if(i===0){
+    left.innerHTML='<h3>盗窃案件 · 案发地分布</h3><select aria-label="受理季度"><option>2026 年第一季度</option><option>2026 年第二季度</option></select><div class="map"></div><small>街镇示意图 · 点击区域查看占比</small>';
+    const map=left.querySelector('.map');
+    const period=left.querySelector('select');
+    function draw(){
+      const values=[[16,10,6],[12,15,9]][period.selectedIndex];
+      const total=values.reduce((a,b)=>a+b);
+      map.replaceChildren();
+      right.innerHTML='<h3>本季受理 '+total+' 件</h3>';
+      values.forEach((value,k)=>{
+        const name='甲乙丙'[k]+'街镇';
+        const area=document.createElement('button');
+        area.textContent=name;
+        area.onclick=()=>{
+          for(const b of map.children)b.classList.toggle('active',b===area);
+          status.textContent=name+' · '+value+' 件，占本季受理总量的 '+(100*value/total).toFixed(1)+'%';
+        };
+        map.append(area);
+        right.innerHTML+='<div class="row">'+name+'<b>'+value+' 件</b></div><div class="bar"><div style="width:'+100*value/Math.max(...values)+'%"></div></div>';
+      });
+      right.innerHTML+='<small>按受理日期筛选，按案件编号去重。</small>';
+      status.textContent='';
+    }
+    period.onchange=draw;
+    draw();
+  }
+  if(i===1){
+    left.innerHTML='<h3>刑事审查报告 · 节选</h3><textarea aria-label="报告正文" style="height:285px">三、证据审查\n\n（一）证据材料\n卷内收录询问笔录及相关书证。\n\n（二）证据分析\n两份笔录对交付时间的表述存在差异。</textarea>';
+    right.innerHTML='<h3>要素核对 · 示例 2 项</h3><button>证据材料 · 定位</button><button>证据分析 · 定位</button><p>请核对是否列明证据材料。</p><button class="primary">确认提示</button><button>否决提示</button><hr><button>保存正文修改</button>';
+    const doc=left.querySelector('textarea');
+    const buttons=right.querySelectorAll('button');
+    const states=['待复核','待复核'];
+    let current=0;
+    function choose(k){
+      current=k;
+      const heading=['（一）','（二）'][k];
+      const start=doc.value.indexOf(heading);
+      const end=doc.value.indexOf('（二）',start+1);
+      buttons[0].classList.toggle('active',k===0);
+      buttons[1].classList.toggle('active',k===1);
+      right.querySelector('p').textContent=['请核对是否列明证据材料。','已提及笔录差异，请核对是否说明采信理由。'][k];
+      status.textContent=states[k];
+      if(start<0){status.textContent='章节标题已修改，请人工定位';return}
+      doc.focus({preventScroll:true});
+      doc.setSelectionRange(start,end<0?doc.value.length:end);
+    }
+    buttons[0].classList.add('active');
+    buttons[0].onclick=()=>choose(0);
+    buttons[1].onclick=()=>choose(1);
+    buttons[2].onclick=()=>status.textContent=states[current]='已确认提示';
+    buttons[3].onclick=()=>status.textContent=states[current]='已否决提示';
+    doc.oninput=()=>{states.fill('待复核');status.textContent='正文已修改，请重新核对'};
+    buttons[4].onclick=()=>{doc.defaultValue=doc.value;status.textContent='正文已暂存于当前任务'};
+  }
+  if(i===2){
+    left.innerHTML='<h3>来信原文 · 示例 001</h3><p>“我上周来窗口交过材料，现在想知道到哪儿能查办理进度。手里只有当时给的回执。”</p><small>收件渠道　窗口来信</small>';
+    right.innerHTML='<h3>接访登记</h3><label>主要诉求<textarea>咨询已递交材料的办理进度及查询渠道</textarea></label><label>诉求分类<select><option>程序咨询</option><option>待进一步核实</option></select></label><label>待补充信息<input value="受理编号、递交日期"></label><button class="primary">确认登记</button>';
+    right.oninput=()=>status.textContent='内容已修改，待确认';
+    right.querySelector('button').onclick=()=>{
+      status.textContent=right.querySelector('textarea').value.trim()?'已在本页登记 · '+right.querySelector('select').value:'请填写主要诉求';
+    };
+  }
+  if(i===3){
+    left.innerHTML='<h3>待核查记录</h3><button>点位甲 · 21:40</button><button>点位乙 · 08:15</button><p></p><small>来源　模拟点位台账</small>';
+    right.innerHTML='<h3>人工复核</h3><label>核查结论<select><option>待补充材料</option><option>转人工核查</option><option>排除线索</option></select></label><label>复核意见<textarea placeholder="请填写判断依据"></textarea></label><button class="primary">保存复核记录</button>';
+    const note=right.querySelector('textarea'),decision=right.querySelector('select');
+    const records=[{},{}];
+    let active=0;
+    function load(k){
+      active=k;
+      left.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',j===k));
+      left.querySelector('p').textContent=['夜间影像存在遮挡，装载状态无法确认。','两条记录时间不一致，请对照原始台账。'][k];
+      note.value=records[k].note||'';
+      decision.selectedIndex=records[k].index||0;
+      status.textContent=records[k].state||'待复核';
+    }
+    left.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>load(k));
+    right.oninput=()=>{
+      records[active]={note:note.value,index:decision.selectedIndex,state:'草稿待保存'};
+      status.textContent='草稿待保存';
+    };
+    right.querySelector('button').onclick=()=>{
+      if(!note.value.trim()){status.textContent='请填写复核意见';return}
+      records[active]={note:note.value,index:decision.selectedIndex,state:'已保存 · '+decision.value};
+      status.textContent=records[active].state;
+    };
+    load(0);
+  }
+  return page;
+}
+function route(){
+  const match=location.hash.match(/^#desk-([0-3])$/);
+  let task=tasks.find(t=>t.id===location.hash.slice(1));
+  if(match){
+    const i=Number(match[1]);
+    task=tasks.find(t=>t.id==='desk-'+i);
+    if(!task)task=createTask(i,scenes[i].example,'desk-'+i);
+  }
+  find('main').classList.toggle('work',!!task);
+  desk.hidden=!task;
+  panel.hidden=!task;
+  input.value='';
+  selectScene(task?task.i:-1);
+  if(task){
+    desk.replaceChildren(task.page);
+    show(task);
+    input.placeholder='输入其他任务，或切换上方工作台';
+  }else input.placeholder='例如，帮我分析一季度各街镇盗窃案件的受理情况';
+  window.scrollTo(0,0);
+}
+function createTask(i,query,id='task-'+tasks.length){
+  const task={id,i,query,title:scenes[i].name,text:scenes[i].result,page:buildDesk(i)};
+  tasks.unshift(task);
+  return task;
+}
+window.addEventListener('hashchange',route);
+find('form').onsubmit=event=>{
+  event.preventDefault();
+  const query=input.value.trim()||scenes[selected]?.example||scenes[0].example;
+  const scene=scenes.find(s=>s.match.test(query))||scenes[selected];
+  if(!scene){show({title:'请选择业务场景',query,text:'点击业务入口，打开对应工作台。'});return}
+  location.hash=createTask(scenes.indexOf(scene),query).id;
+};
+input.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+    e.preventDefault();
+    find('form').requestSubmit();
+  }
+};
+find('#mode').onclick=()=>{selectScene(-1);input.focus()};
+find('#reset').onclick=()=>{location.hash='home';route();input.focus()};
+find('#history').onclick=()=>{
+  const list=find('#list');
+  list.textContent=tasks.length?'':'本次访问暂无任务';
+  tasks.forEach(task=>{
+    const button=document.createElement('button');
+    button.textContent=task.title+' · '+task.query;
+    button.onclick=()=>{dialog.close();location.hash=task.id;route()};
+    list.append(button);
+  });
+  dialog.showModal();
+};
+find('#close').onclick=()=>dialog.close();
+route();
+function mountains(){
+  const canvas=find('canvas'),ctx=canvas.getContext('2d');
+  const w=canvas.width=innerWidth*2,h=canvas.height=canvas.clientHeight*2;
+  for(let layer=0;layer<4;layer++){
+    ctx.beginPath();
+    ctx.moveTo(0,h);
+    for(let x=0;x<=w;x++){
+      const t=x/w;
+      let y=.21+layer*.15+.34*Math.sin(t*Math.PI);
+      for(let j=1;j<=64;j*=2) y+=.082*Math.sin(t*16*j+layer*8+j)/Math.pow(j,.83);
+      ctx.lineTo(x,h*y);
+    }
+    ctx.lineTo(w,h);
+    ctx.fillStyle='rgba(93,147,206,.10)';
+    ctx.fill();
+  }
+}
+mountains();
+window.onresize=mountains;
+</script></html>
