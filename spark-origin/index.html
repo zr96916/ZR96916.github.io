@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><script src="/.well-known/figma/preview.js" blocking="render"></script><script src="/.well-known/figma/preview.js" blocking="render"></script>
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>星火起源平台 · 政务影像协作与内容分发平台</title>
@@ -297,6 +297,45 @@ a:hover { color: var(--brand); text-decoration: underline; }
 /* ============ 登录页 ============ */
 .auth-wrap { max-width: 520px; margin: 0 auto; }
 .auth-wrap.wide { max-width: 820px; }
+
+.axBox{width:min(100%,480px);padding:clamp(20px,4vw,38px);border-radius:22px;background:white;box-shadow:0 16px 56px #183c8019;border:1px solid #e0e8f8;color:#15294a;font-size:14px}
+.axBox h2{font-size:27px;margin:20px 0;letter-spacing:1px}
+.axTop,.axLine,.axConsent{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.axTop strong{color:#215ce0;letter-spacing:1px}
+.axTabs,.axChoices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.axTabs{background:#eff4ff;border-radius:12px;padding:4px;margin-bottom:20px}
+.axTabs button,.axLink{font:inherit;cursor:pointer;border:0;background:none;color:#436080;padding:10px 2px;border-radius:9px}
+.axTabs .active{background:white;color:#154fc1;box-shadow:0 2px 6px #16367916;font-weight:700}
+.axEntry{display:flex;gap:26px;margin:20px 0 22px;border-bottom:1px solid #dce5f4}
+.axEntry a{padding:8px 0 12px;color:#62738d;font-size:clamp(16px,4vw,20px);font-weight:600;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.axEntry a:hover,.axEntry a[aria-current="page"]{color:#1c53ce}
+.axEntry a[aria-current="page"]{border-bottom-color:currentColor}
+.axLink{color:#2057ce;font-size:13px;padding:5px 2px}
+.axLink:hover{text-decoration:underline}
+.axForm{display:grid;gap:15px;max-width:430px;margin:12px 0}
+.axForm label{font-size:13px;font-weight:500}
+.axLine{align-items:end;flex-wrap:nowrap;margin-top:6px}
+.axLine>div,.axLine input{flex:1;min-width:0}
+.axLine .inp,.axForm>.btn,.axLine>.btn{height:44px;border-radius:10px;font-size:14px}
+.axLine .inp{width:100%;padding:0 12px;border:1px solid #cfdaed;background:#f9fbff}
+.axLine .axLink{align-self:center}
+.axConsent{justify-content:start;gap:2px;font-size:12px}
+.axChoices label{display:flex;align-items:center;gap:9px;padding:20px 12px;cursor:pointer;border:1px solid #dae4f6;border-radius:12px}
+.axHelp{display:inline-grid;place-items:center;vertical-align:middle;margin-left:9px;width:24px;height:24px;border:1.5px solid currentColor;border-radius:50%;color:#215ce0;background:#f3f7ff;font:bold 16px Arial;cursor:pointer}
+.axHelp:hover,.axHelp:focus-visible{background:#215ce0;color:white}
+.axGuide{width:min(100%,620px)}
+.axGuide article{padding:15px 0;border-top:1px solid #e0e8f8}
+.axGuide h3{margin:0 0 6px;font-size:16px;color:#194bb7}
+.axGuide p{margin:0;line-height:1.75;color:#465976}
+.axGuide article p+p{margin-top:4px;font-size:13px;color:#596c85}
+.axGuide details{border-top:1px solid #e0e8f8;padding:12px 0;margin:0;font-size:13px}
+.axGuide details p{margin-top:8px}
+.axGuide>.btn{width:100%;margin-top:10px}
+.axChoices label:has(:checked){color:#164cc4;border-color:#2563eb;background:#f1f6ff}
+.axBox small,.axBox details{display:block;font-size:12px;margin-top:12px;color:#63748b;line-height:1.7}
+.axBox summary{cursor:pointer}
+.axBox details button,.role-menu .axLink{display:block;padding:6px}
+#axError{color:#ba2536;font-size:13px}#axError:empty{display:none}
 body.auth-mode .site-nav { display: none; }
 body.auth-mode .tb-note { display: none; }
 body.auth-mode .main {
@@ -1452,13 +1491,13 @@ const ROLES = [
 const ALL = ['visitor','gov','ent','creator','media','ops'];
 const LOGGED = ['gov','ent','creator','media','ops'];
 /* 供给/制作方（能接单）：企业 + 个人 + 融媒体（V7 放开融媒体接制作单）；政务只发不接 */
-const SELLER = ['ent','creator','media'];
+const SELLER = ['ent'];
 /* 可发单需求方：全部四个标签都能发单 */
 const OWNER = ['gov','ent','creator','media'];
 /* 可接投放任务（预热分发接单发布）：仅融媒体 */
-const PH_TAKER = ['media'];
+const PH_TAKER = ['media','creator'];
 /* 可发投放任务：全部四个标签 */
-const PH_ISSUER = ['gov','ent','creator','media'];
+const PH_ISSUER = ['ent'];
 /* 审核权限下放后的审核人：需求方（发单方）自审；运营只做后台审核（外部视频）与标准维护 */
 const REVIEWER = OWNER;
 
@@ -2943,7 +2982,7 @@ function drillBar(){
     + '<i class="u-i12" data-lucide="chevron-right"></i>'
     + (mid ? '<span>' + esc(mid.n) + '</span><i class="u-i12" data-lucide="chevron-right"></i>' : '')
     + '<b>' + esc(dt.p.n) + '</b></span>'
-    + '<span class="chip b u-ml">同页钻取 · 未离开列表页</span>'
+
     + '</div>';
 }
 
@@ -2973,7 +3012,7 @@ function block(L, title, body, actions){
 }
 function closeModal(){ $('mask').classList.remove('open'); }
 function layer1(m,p,r){
-  block('L1','角色层拦截 · 权限不足',
+  block('L1','权限不足',
     `<p class="u-m0">当前身份 <b>${esc(r.n)}</b>（${esc(r.sub)}）不在「${esc(m.n)} · ${esc(p.n)}」的可见范围内。</p>
      <div class="kv">
        <div class="k">页面</div><div>${esc(m.n)} · ${esc(p.n)}</div>
@@ -3317,7 +3356,7 @@ function siteNav(){
       ${mods.map(x=>`<span class="sn ${x.id===top.id?'on':''}" onclick="openMod('${x.id}')">
         <i class="u-i13" data-lucide="${x.ic}"></i>${esc(x.n)}</span>`).join('')}
       <span class="sp"></span>
-      <span class="chip b">${frontPreviewToken?'前台预览':S.role==='ops'?'运营后台':esc(roleOf(S.role).n)+'视角 · 可见 '+visTotal+' 屏'}</span>
+      <span class="chip b">${frontPreviewToken?'前台预览':S.role==='ops'?'运营后台':esc(roleOf(S.role).n)}</span>
     </div>
     <div class="site-sub">
       ${ssOf(top)}
@@ -3481,7 +3520,7 @@ window['PG_portal_home'] = ()=>{
   <div class="cta-band">
     <span class="blob b1" style="background:rgba(255,255,255,.22);opacity:.7"></span>
     <h3>${logged ? '开始影像合作' : '准备好发布第一支需求了吗？'}</h3>
-    ${logged?'':'<p>主体资料核对后即可发布商单或参与投标。</p>'}
+
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       ${!logged ? `<button class="btn" onclick="go('account','login')">注册 / 登录</button>
         <button class="btn ghost2" onclick="go('portal','demand-hall')">先看看需求大厅</button>`
@@ -4993,7 +5032,7 @@ window['PG_trade_my_bids'] = ()=>{
         }).join('')}</tbody>
       </table>
     </div>
-    <p class="note" style="padding:8px 15px 13px">点击行进入投标详情（同页钻取，不跳走）—— 在招中的报价可改可撤；已定标的只是只读存档，报价已写入合同。</p>
+    <p class="note" style="padding:8px 15px 13px">点击行进入投标详情—— 在招中的报价可改可撤；已定标的只是只读存档，报价已写入合同。</p>
     ` : `
     <div class="empty" style="padding:44px 20px;margin:10px 15px 15px;border:1px dashed var(--line2);border-radius:6px">
       <div class="ic"><i data-lucide="inbox"></i></div>
@@ -7879,7 +7918,7 @@ window['PG_trade_dispute'] = ()=>{
         }).join('')}</tbody>
       </table>
     </div>
-    <p class="note" style="padding:8px 15px 13px">点击行进入工单详情（同页钻取，不跳走）—— 处置流程、证据包与裁决结果都在详情页。</p>
+    <p class="note" style="padding:8px 15px 13px">点击行进入工单详情—— 处置流程、证据包与裁决结果都在详情页。</p>
     ` : `
     <div class="empty" style="padding:44px 20px;margin:10px 15px 15px;border:1px dashed var(--line2);border-radius:6px">
       <div class="ic"><i data-lucide="shield-check"></i></div>
@@ -8160,8 +8199,8 @@ window['PG_audit_audit_rules'] = ()=>{
           <div class="note u-m0">
             ★ <b>词库内容本身属于受管控信息：</b>平台仅展示分类、分级与命中规则，<b>不展开真实敏感词条</b>。
             这不是回避，而是设计上的正确做法 —— 词库应受权限与审计约束（谁改的、改了什么、何时生效都要留痕），
-            而不是明文写死在演示数据里。同时词库命中只是<b>提示</b>，不构成放行或驳回依据 ——
-            「机审全绿也不等于可以自动放行」在 Batch 3 已有实证。
+            词库命中仅为<b>提示</b>，不构成放行或驳回依据 ——
+            请结合内容进行人工判断。
           </div>
         </div>
       </div>` : `
@@ -8408,7 +8447,7 @@ window['PG_fund_settle'] = ()=>{
         }).join('')}</tbody>
       </table>
     </div>
-    <p class="note" style="padding:8px 15px 13px">点击行进入三笔分账明细（同页钻取，不跳走）。表内金额按当前模板（<b>${isPersonal?'个人创作者':'企业供给方'}</b>）计算，切换模板后整表重算。</p>
+    <p class="note" style="padding:8px 15px 13px">点击行进入三笔分账明细。表内金额按当前模板（<b>${isPersonal?'个人创作者':'企业供给方'}</b>）计算，切换模板后整表重算。</p>
     ` : `
     <div class="empty" style="padding:44px 20px;margin:10px 15px 15px;border:1px dashed var(--line2);border-radius:6px">
       <div class="ic"><i data-lucide="receipt"></i></div>
@@ -9996,7 +10035,7 @@ window['PG_ops_ops_content'] = ()=>{
   <div class="card pad-sm" style="margin-top:11px;background:var(--panel)">
     <div class="note u-m0">
       ★ <b>清单原文要求「案例管理禁止写死假数据」，这里给出落实方式：</b>
-      案例列表全部来自<b>平台预置上架内容</b>（数据源 <span class="mono">OPS_CASES</span>），
+      案例列表全部来自<b>系统上架内容</b>（数据源 <span class="mono">OPS_CASES</span>），
       前端只渲染配置位与上架状态，<b>不硬编码任何案例文案</b>。<br>
       反例是首页出现"某某公司宣传片拍摄完成"这种凭空写的案例 —— 需求方点进去发现不存在，
       平台公信力一次就没了。所以案例必须可追溯到具体订单：
@@ -11095,7 +11134,7 @@ function renderAll(){
   $('frontPreviewBtn').hidden=S.role!=='ops'||!!frontPreviewToken;
   $('roleSw').hidden=!!frontPreviewToken;
   $('cslBtn').hidden=!!frontPreviewToken;
-  if(frontPreviewToken)$('cslBtn').style.display='none';
+  $('cslBtn').style.display=frontPreviewToken||S.role!=='ops'?'none':'';
   renderRoleSwitch();
   /* 登录 / 注册页走全屏形态（藏导航条）。
      只在这里切是安全的：改页面的三个入口（go() 走 hashchange、goSync()、openMod()）
@@ -11110,6 +11149,12 @@ function renderAll(){
 
 function applyHash(){
   const parts = hashParts();
+  if(S.role==='visitor'&&!frontPreviewToken&&parts[0]==='ops'){
+    if(parts[1]!=='login')window.history.replaceState(null,'','#/ops/login');
+    parts[0]='account';parts[1]='login';
+  }
+  if(S.role==='ops'&&parts[0]==='ops'&&parts[1]==='login')parts[0]='account';
+  if(S.role==='visitor'&&!frontPreviewToken&&parts.length>=2&&!['portal','brand','account'].includes(parts[0])){parts[0]='account';parts[1]='login';window.history.replaceState(null,'','#/account/login')}
   if(S.role==='ops'&&['portal','brand','account'].includes(parts[0])){
     parts[0]='ops';parts[1]='dashboard';
     history.replaceState(null,'','#/ops/dashboard/ops');
@@ -11153,11 +11198,7 @@ function hashParts(){
   if(s.charAt(0) === '/') s = s.slice(1);
   return s.split('/').filter(Boolean);
 }
-function hashRole(){
-  if(frontPreviewToken)return 'visitor';
-  const p = hashParts();
-  return (p[2] && ROLES.some(r=>r.id===p[2])) ? p[2] : '';
-}
+function hashRole(){return '';}
 window.addEventListener('hashchange', ()=>{
   S.roleMenu = false;
   const r = hashRole(); if(r) S.role = r;   /* URL 里显式写明的角色优先 */
@@ -11172,33 +11213,8 @@ window.addEventListener('click', e=>{
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); if(S.cslOn) toggleConsole(); } });
 
 /* 启动 */
-/* ★ 深链带角色：#/模块/页面/角色 —— 第三段是可选的。
-   为什么要这个：打开平台默认是访客（只能看 11 页），而演示串讲里的深链会直达
-   发单、送审、结算等页面。没有角色段时，深链会被「①角色层拦截」挡下并回落到登录页，
-   手册里的链接全部失效。带上角色段，指向谁就以谁的身份渲染。 */
-const BOOT_ROLE_ORDER = ['gov','media','ent','creator','ops','visitor'];
-function bootResolveRole(){
-  const exp = hashRole();
-  if(exp){ S.role = exp; return; }               /* 显式角色段优先 */
-  const parts = hashParts();
-  if(parts.length < 2) return;
-  const m = MODULES.find(x=>x.id===parts[0]);
-  const p = m && m.pages.find(x=>x.id===parts[1]);
-  if(!m || !p) return;
-  if(canView(m,p)) return;                       /* 当前角色就能看，不用反推 */
-  const keep = S.role;
-  const hit = BOOT_ROLE_ORDER.find(r=>{ S.role = r; return canView(m,p); });
-  S.role = hit || keep;
-}
 (function boot(){
-  /* ★ 演示动线：打开平台先落到【登录页】，而不是直接进已登录的门户。
-     两个必须同时处理的点：
-     ① role 要置为 visitor —— 登录页的可见角色就是 ['visitor']，只改 hash 不改角色
-        会被「①角色层拦截」挡下来，看到的不是登录页而是拦截弹窗；
-     ② 这里不走 applyHash()，所以角色与模块状态都自己写全。
-     注：带 hash 打开（如演示串讲里的深链）仍然直接进目标页 ——
-     反推角色只在启动做一次，应用内点击被锁页面照旧触发①角色层拦截。 */
-  bootResolveRole();
+  S.role='visitor';
   if(!applyHash()){
     S.role = 'visitor';
     S.mod = 'account'; S.page = 'login';
@@ -11215,7 +11231,7 @@ function bootResolveRole(){
    ===================================================================== */
 (function(){
   let lastBtn = null;
-  const NAV_ATTR = /^(closeModal\(\)|drillBack\(\)|render\(\))$/;
+  const NAV_ATTR = /^(closeModal\(\)|drillBack\(\)|axGuideBack\(\)|render\(\))$/;
 
   /* ① 主按钮：先显示 480ms 处理中，再执行原 onclick；处理中期间再次点击无效 */
   window.addEventListener('click', e=>{
@@ -11312,7 +11328,7 @@ function bootResolveRole(){
     if(open){
       const fields = modal.querySelectorAll('.mb input,.mb textarea,.mb select').length;
       const centered = modal.querySelector('.mb')?.dataset.modalLayout === 'center';
-      mask.classList.toggle('drawer', !centered && (!!modal.querySelector('.mb textarea') || fields >= 3));
+      mask.classList.toggle('drawer', !centered && (!!modal.querySelector('.mb textarea,.umDetail') || fields >= 3));
       a11y(modal);
       if(!modal.contains(document.activeElement)){
         back = back || lastBtn || document.activeElement;
@@ -11442,8 +11458,8 @@ function bootResolveRole(){
     info(id){const e=files.get(id);return allowed(e)?{id,name:e.file.name,size:e.file.size,type:e.file.type}:null;},
     remove(id){files.delete(id);},
     reset(){cleanup();files.clear();},
-    download(id){const e=files.get(id);if(!allowed(e))return toast('没有该附件的可见权限，或会话文件已清空');download(e.file,e.file.name);},
-    async preview(id){const e=files.get(id);if(!allowed(e))return toast('没有该附件的可见权限，或会话文件已清空');cleanup();const mark=token,f=e.file;let body;
+    download(id){const e=files.get(id);if(!allowed(e))return toast('没有该附件的可见权限，或文件已失效');download(e.file,e.file.name);},
+    async preview(id){const e=files.get(id);if(!allowed(e))return toast('没有该附件的可见权限，或文件已失效');cleanup();const mark=token,f=e.file;let body;
       const ext=f.name.split('.').pop().toLowerCase();
       if(['png','jpg','jpeg','gif','webp','bmp'].includes(ext)){previewUrl=URL.createObjectURL(f);body=`<img src="${previewUrl}" alt="${esc(f.name)}" style="display:block;max-width:100%;max-height:65vh;margin:auto;object-fit:contain">`;}
       else if(ext==='pdf'){previewUrl=URL.createObjectURL(new Blob([f],{type:'application/pdf'}));body=`<iframe sandbox="" title="${esc(f.name)}" src="${previewUrl}" style="width:100%;height:60vh;border:0"></iframe><p class="wf-hint">若浏览器不支持内嵌 PDF，请下载后查看。</p>`;}
@@ -11451,7 +11467,7 @@ function bootResolveRole(){
       else if(['txt','csv','json','md','log'].includes(ext)&&f.size<=1024*1024){const text=await f.text();if(mark!==token)return;body=`<pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto">${esc(text)}</pre>`;}
       else body='<p>此文件类型不提供内嵌预览，可下载原文件后查看。HTML、SVG 等主动内容不会直接执行。</p>';
       if(mark!==token)return;
-      confirmDialog({title:'会话附件预览',sub:f.name+' · '+Math.ceil(f.size/1024)+' KB · 刷新后清空',ic:'file',body,acts:[{n:'关闭',f:'closeModal()'},{n:'下载原文件',f:`xhFiles.download('${id}')`,primary:true}]});
+      confirmDialog({title:'附件预览',sub:f.name+' · '+Math.ceil(f.size/1024)+' KB',ic:'file',body,acts:[{n:'关闭',f:'closeModal()'},{n:'下载原文件',f:`xhFiles.download('${id}')`,primary:true}]});
     },
     buttons(ids){return (ids||[]).map(id=>{const f=api.info(id);return f?`<div class="os-ev" style="flex-wrap:wrap"><span style="overflow-wrap:anywhere">${esc(f.name)} <span class="u-mute">${Math.ceil(f.size/1024)} KB</span></span><button class="btn sm" onclick="xhFiles.preview('${id}')">预览</button><button class="btn sm" onclick="xhFiles.download('${id}')">下载</button></div>`:'';}).join('');},
     async zip(ids,record,name){
@@ -11758,7 +11774,7 @@ function bootResolveRole(){
           <div id="leWarnings">${warningBox(x)}</div>
         </section>
         <section class="ledger-section" aria-labelledby="ledger-files-title">
-          <h4 id="ledger-files-title">凭证与备注<span>附件仅保存在本次页面会话中</span></h4>
+          <h4 id="ledger-files-title">凭证与备注</h4>
           <div class="ledger-field-grid">${input('receipt','付款回单索引')}${input('invoice','发票索引')}</div>
           <div class="ledger-file-area">
             <label for="le_files">上传本单凭证（可多选）</label><input class="os-lg-input" id="le_files" type="file" multiple>
@@ -11767,7 +11783,7 @@ function bootResolveRole(){
           </div>
           <div class="ledger-field ledger-note"><label for="le_note">备注</label><textarea id="le_note" rows="3">${esc(x.note||'')}</textarea></div>
         </section>
-        <div class="note">来源带入的业务与主体信息用于追溯。本次修改与上传附件刷新后清空，并恢复初始记录，请及时导出留存；不会执行付款、退款或自动改状态。</div>
+        <div class="note">来源带入的业务与主体信息用于追溯。保存台账不会触发付款、退款或自动变更业务状态。</div>
       </div>`,
       acts:[{n:'取消',f:'closeModal()'},{n:'保存台账',f:'osLedgerSave()',primary:true}]});
   };
@@ -11817,12 +11833,12 @@ function bootResolveRole(){
     const x=ledgerVisible().find(x=>x.id===id);if(!x)return;
     confirmDialog({title:'台账记录详情',sub:x.no+' · '+ledgerSourceText(x),ic:'book-open',body:`
       ${kvRows([['业务来源',esc(ledgerSourceText(x))],['业务名称',esc(x.title)],['关联商单',esc(x.orderNo||'未填写')],['付款单位',esc(x.payer)],['收款单位',esc(x.payee)],['需求方类型',({gov:'政务单位',ent:'企业',media:'融媒体',creator:'创作者'})[x.dem]],['结算方式',x.mode==='fixed'?'固定金额':x.mode.toUpperCase()],['约定口径',esc(x.rule||'未填写')],['结算金额',money(x.amount)],['已收款金额',money(x.received)],['结算状态',ledgerChip(x)],['结算日期',esc(x.date)],['收款日期',esc(x.receivedAt||'未登记')],['付款回单索引',esc(x.receipt||'未登记')],['发票索引',esc(x.invoice||'未登记')],['备注',esc(x.note||'未填写')]])}
-      ${warningBox(x)}<h4 class="card-t u-mt16">本单凭证（当前会话）</h4>${xhFiles.buttons(x.attachments)||'<p>本单尚未添加会话附件，可继续补录文件。</p>'}
+      ${warningBox(x)}<h4 class="card-t u-mt16">本单凭证</h4>${xhFiles.buttons(x.attachments)||'<p>本单尚未添加附件，可继续补录文件。</p>'}
       <h4 class="card-t u-mt16"><i data-lucide="history"></i> 人工登记记录</h4>
       <ul class="os-log">${x.logs.slice().reverse().map(l=>`<li><div style="overflow-wrap:anywhere">${esc(l.text)}</div><div class="at">${esc(l.at)} · ${esc(l.by)}</div></li>`).join('')}</ul>`,
       acts:[{n:'关闭',f:'closeModal()'},{n:'打包下载本单凭证',f:`osLedgerPack(${x.id})`},...(ledgerEditable()?[{n:'编辑台账',f:`osLedgerEdit(${x.id})`,primary:true}]:[])]});
   };
-  window.osLedgerPack=id=>{const x=ledgerVisible().find(x=>x.id===id);if(x)xhFiles.zip(x.attachments,{...x,attachments:(x.attachments||[]).map(id=>xhFiles.info(id)),提醒:ledgerWarnings(x),说明:'会话内人工记录，不是银行核验结果'},'结算凭证-'+x.no);};
+  window.osLedgerPack=id=>{const x=ledgerVisible().find(x=>x.id===id);if(x)xhFiles.zip(x.attachments,{...x,attachments:(x.attachments||[]).map(id=>xhFiles.info(id)),提醒:ledgerWarnings(x),说明:'人工登记，未经银行核验'},'结算凭证-'+x.no);};
   window.osLedgerExport = ()=>{
     const rows=ledgerRows();if(!rows.length){toast('当前筛选无可导出的记录');return;}
     const headers=['台账编号','来源类型','来源编号','关联商单编号','业务名称','需求方类型','付款单位','收款单位','结算方式','约定口径','结算金额（元）','已收款金额（元）','结算状态（手填）','结算日期','收款日期','付款回单索引','发票索引','备注','最近更新','录入方式','绑定付款主体','绑定收款主体','一致性提醒','附件文件名（内容请另打包）'];
@@ -11860,13 +11876,13 @@ function bootResolveRole(){
           <tbody>${rows.map(x=>`<tr><td><div class="u-b">${esc(x.title)}</div><div class="mono u-f12 u-mute">${esc(x.no)}</div><div class="u-f12 u-mute">${esc(ledgerSourceText(x))}</div></td>
             <td class="u-f125">${esc(x.payer)}<div class="u-f12 u-mute">→ ${esc(x.payee)}</div></td><td>${modeChip(x)}<div class="u-f12 u-mute">${esc(x.rule||'未填写口径')}</div></td>
             <td><b>${money(x.amount)}</b></td><td><b>${money(x.received)}</b></td><td>${ledgerChip(x)}${ledgerWarnings(x).length?`<div class="u-f12" style="color:var(--amber)">需核对 ${ledgerWarnings(x).length} 项</div>`:''}</td>
-            <td class="u-f12" style="max-width:160px;overflow-wrap:anywhere">回单：${esc(x.receipt||'未登记')}<br>发票：${esc(x.invoice||'未登记')}<br>会话附件 ${(x.attachments||[]).length} 份</td>
+            <td class="u-f12" style="max-width:160px;overflow-wrap:anywhere">回单：${esc(x.receipt||'未登记')}<br>发票：${esc(x.invoice||'未登记')}<br>附件 ${(x.attachments||[]).length} 份</td>
             <td class="mono u-f12">${esc(x.date)}<div class="u-mute">${esc(x.updated)}</div></td>
             <td class="c"><button class="btn sm" onclick="osLedgerView(${x.id})">查看</button>${editable?` <button class="btn sm" onclick="osLedgerEdit(${x.id})">编辑</button>`:''}</td></tr>`).join('')}</tbody>
           <tfoot><tr><td colspan="3"><b>当前筛选合计</b></td><td><b>${money(sum('amount'))}</b></td><td><b>${money(sum('received'))}</b></td><td colspan="4" class="u-f12 u-mute">金额与状态均为人工登记，不代表系统核验结果</td></tr></tfoot>
         </table></div>`:`<div class="empty"><div class="ic"><i data-lucide="notebook-pen"></i></div><h4>${ledgerVisible().length?'没有符合条件的台账':'暂无结算台账'}</h4><p>${ledgerVisible().length?'请调整筛选条件。':'点击「新增台账」，选择关联的交接单或投放任务。'}</p>${ledgerVisible().length?'<button class="btn" onclick="osLedgerReset()">清空筛选</button>':''}</div>`}
       </div>
-      <div class="note"><b>录入说明：</b>本次修改与上传附件仅在会话中有效，刷新后恢复初始记录；请导出 CSV 并在详情中打包下载凭证。下载 HTML 不包含本次录入数据。仅运营与绑定的付款 / 收款主体可见，企业按具体主体及供需身份查看。全部款项按对公转账流程处理，提醒不会自动改状态。</div>`;
+      <div class="note"><b>录入说明：</b>仅运营与绑定的付款 / 收款主体可见，企业按具体主体及供需身份查看。全部款项按对公转账流程处理，提醒不会自动改状态。</div>`;
   };
 
   function todoCard(x){
@@ -12028,7 +12044,7 @@ function bootResolveRole(){
       ['TZ-2026-011','MTG-2026-019','创作伙伴 · 外协剪辑','creator1','ent1','fixed',8000,8000,'archived','camera'],
       ['TZ-2026-012','MTG-2026-020','秋日山城 · 政务宣传片','gov1','ent2','fixed',15000,12000,'paid','interview']
     ];
-    rows.forEach((r,i)=>{const [no,orderNo,title,payerId,payeeId,mode,amount,received,status,photo]=r,payer=xhSubjects().find(s=>s.id===payerId),payee=xhSubjects().find(s=>s.id===payeeId),day=new Date(Date.now()-(i+3)*86400000).toLocaleDateString('sv-SE');const x={id:8000+i,no,orderNo,title,dem:payer.role,payer:payer.name,payee:payee.name,payerId,payeeId,mode,rule:mode==='fixed'?'线下固定金额，按合同手填':mode==='cpm'?'曝光推广口径，按取数结果填写':'成交分佣口径，按成交结果填写',amount,received,status,date:day,receivedAt:received?day:'',receipt:['paid','archived','receive'].includes(status)?'HD-2026-'+String(i+1).padStart(4,'0'):'',invoice:['paid','archived'].includes(status)?'FP-2026-'+String(i+1).padStart(4,'0'):'',note:'台账记录按线下实际收付情况登记；附件为业务场景配图。',updated:day+' 16:30',simulation:true,logs:[{at:day+' 16:30',by:'平台预置',text:'装载存量台账记录'}]};
+    rows.forEach((r,i)=>{const [no,orderNo,title,payerId,payeeId,mode,amount,received,status,photo]=r,payer=xhSubjects().find(s=>s.id===payerId),payee=xhSubjects().find(s=>s.id===payeeId),day=new Date(Date.now()-(i+3)*86400000).toLocaleDateString('sv-SE');const x={id:8000+i,no,orderNo,title,dem:payer.role,payer:payer.name,payee:payee.name,payerId,payeeId,mode,rule:mode==='fixed'?'线下固定金额，按合同手填':mode==='cpm'?'曝光推广口径，按取数结果填写':'成交分佣口径，按成交结果填写',amount,received,status,date:day,receivedAt:received?day:'',receipt:['paid','archived','receive'].includes(status)?'HD-2026-'+String(i+1).padStart(4,'0'):'',invoice:['paid','archived'].includes(status)?'FP-2026-'+String(i+1).padStart(4,'0'):'',note:'台账记录按线下实际收付情况登记；附件为业务场景配图。',updated:day+' 16:30',simulation:true,logs:[{at:day+' 16:30',by:'系统',text:'装载存量台账记录'}]};
       x.attachments=[xhFiles.add(xhPhotoFile(photo,'业务场景配图-'+String(i+1)+'.webp'),()=>ledgerVisible().some(row=>row.id===x.id)),xhFiles.add(new File(['凭证说明\n台账：'+no+'\n回单索引：'+x.receipt+'\n金额：'+amount+' 元'],no+'-凭证说明.txt',{type:'text/plain'}),()=>ledgerVisible().some(row=>row.id===x.id))];manualLedger.push(x);
     });
   }
@@ -12152,7 +12168,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   const field=(id,label,v='',type='text')=>`<label for="${id}">${label}</label><input id="${id}" type="${type}" value="${esc(v)}" ${type==='number'?'min="0" step="0.01"':''}>`;
   const banner='';
   const deny=msg=>{toast(msg);return false;};
-  const roles={gov:'政务',ent:'企业',creator:'个人',media:'融媒体',ops:'运营'};
+  const roles={gov:'政府',ent:'企业',creator:'个人创作者',media:'融媒体',ops:'运营'};
   const subjectId=()=>xhSubjectId(),subjectName=()=>xhSubjectName();
   const ownerParty=x=>S.role===x.ownerRole&&(x.ownerId||xhDefaultSubject(x.ownerRole))===subjectId();
   const sellerParty=x=>x.stage>=3&&S.role===x.sellerRole&&(x.sellerId||xhDefaultSubject(x.sellerRole))===subjectId();
@@ -12235,7 +12251,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
       ['MTG-2026-024','生活在这里 · 验收归档','ent','ent1','ent','ent2',12,'hutong',82000],
       ['MTG-2026-025','古道拾光 · 无人投标重招','gov','gov1','','',1,'wall',42000],
       ['MTG-2026-026','共创京西 · 合作范围协商','gov','gov1','ent','ent1',8,'crew',66000],
-      ['MTG-2026-027','【审核示例】京西古道 · 文旅宣传配图','gov','gov1','creator','creator1',9,'wall',12000,4]
+      ['MTG-2026-027','京西古道 · 文旅宣传配图','gov','gov1','creator','creator1',9,'wall',12000,4]
     ];
     const all=[first];
     /* V7：状态机精简为 S0–S10（11 态）。原仿真数据里的 stage 11–14（待验收 / 验收通过 /
@@ -12247,15 +12263,15 @@ body.auth-mode .auth-wrap .grid{width:100%}
     rows.forEach((r,i)=>{const [no,title,ownerRole,ownerId,sellerRole,sellerId,stage0,photo,amount,reviewStatus]=r;
       const stage=stage0>=10?10:stage0;
       const owner=xhSubjects().find(s=>s.id===ownerId),seller=xhSubjects().find(s=>s.id===sellerId);
-      const x={no,title,ownerRole,ownerId,owner:owner.name,sellerRole,sellerId,supplier:stage>=3?(seller?.name||''):'' ,stage,photo,budget:amount,budgetMin:Math.round(amount*.85),price:stage>=3?amount:0,type:photo==='interview'?'纪录片':photo==='hutong'?'短剧':'宣传片',region:'北京 · 门头沟',start:simulationDate(-4).slice(0,10),end:simulationDate(18).slice(0,10),refs:'参考资料-'+(i+1)+'.pdf',description:'围绕“'+title+'”完成影像策划与制作，提交成片、字幕与授权材料，按合同约定由发单方进行人工审核。',recruitUntil:simulationDate(6+i%5),lifecycle:'active',contract:stage>=5?'HT-2026-'+String(i+1).padStart(4,'0'):'',audit:reviewStatus??(stage===10?5:stage===9?1:stage===8?7:0),bids:[],versions:[],logs:[{at:simulationDate(-4).replace('T',' '),by:'平台预置',text:'装载商单：'+ORDER_STEPS[stage].n}],simulation:true};
+      const x={no,title,ownerRole,ownerId,owner:owner.name,sellerRole,sellerId,supplier:stage>=3?(seller?.name||''):'' ,stage,photo,budget:amount,budgetMin:Math.round(amount*.85),price:stage>=3?amount:0,type:photo==='interview'?'纪录片':photo==='hutong'?'短剧':'宣传片',region:'北京 · 门头沟',start:simulationDate(-4).slice(0,10),end:simulationDate(18).slice(0,10),refs:'参考资料-'+(i+1)+'.pdf',description:'围绕“'+title+'”完成影像策划与制作，提交成片、字幕与授权材料，按合同约定由发单方进行人工审核。',recruitUntil:simulationDate(6+i%5),lifecycle:'active',contract:stage>=5?'HT-2026-'+String(i+1).padStart(4,'0'):'',audit:reviewStatus??(stage===10?5:stage===9?1:stage===8?7:0),bids:[],versions:[],logs:[{at:simulationDate(-4).replace('T',' '),by:'系统',text:'商单状态：'+ORDER_STEPS[stage].n}],simulation:true};
       if(stage>=2&&seller){x.bids=[{id:9100+i,role:sellerRole,subjectId:sellerId,name:seller.name,price:amount,days:15+i%8,plan:'方案：实景拍摄、字幕包装与授权资料归档',status:stage>=3?'won':'active'}];}
       if(stage>=7){const n=stage>=9?3:stage===8?2:1;for(let j=0;j<n;j++){const kind=['初稿','修改稿','终稿'][j],f=xhPhotoFile(photo,title+'-'+kind+'-摄影配图.webp');x.versions.push({file:f.name,size:f.size,fileId:xhFiles.add(f,()=>canRead(x)),kind,at:simulationDate(-3+j).replace('T',' '),note:'交付版本；附件为业务场景配图。',simulation:true});}}
       if(no==='MTG-2026-027'){
         const file=x.versions.at(-1);
-        file.note='演示附件为文旅宣传配图。请核对画面是否含个人信息或敏感标识，并填写审核意见。';
-        x.logs.push({at:stamp(),by:'平台预置',text:'示例终稿已送审，资料预检已完成'});
+        file.note='请核对画面是否含个人信息或敏感标识，并填写审核意见。';
+        x.logs.push({at:stamp(),by:'系统',text:'终稿已送审，资料预检已完成'});
       }
-      if(no==='MTG-2026-025'){x.lifecycle='failed';x.recruitUntil=simulationDate(-1);x.logs.push({at:stamp(),by:'平台预置',text:'流标记录：截止后无有效投标，可填写新截止时间重新招募'});}
+      if(no==='MTG-2026-025'){x.lifecycle='failed';x.recruitUntil=simulationDate(-1);x.logs.push({at:stamp(),by:'系统',text:'流标记录：截止后无有效投标，可填写新截止时间重新招募'});}
       if(no==='MTG-2026-026'){x.lifecycle='paused';x.pauseReason='协商中：双方对新增镜头范围存在分歧，等待运营受理';}
       all.push(x);
     });
@@ -12296,7 +12312,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
     if([6,7,8,9].includes(x.stage)&&canSeller(x))return b('登记交付 / 提交审核','deliver');
     if(x.stage===9&&canOwner(x))return btn('进入发单方自审',"wfAuditOpen('"+x.no+"')",true);
     if(x.stage===10)return '<span class="u-mute">审核已完成，履约流程终结。结算由运营在结算台账独立登记。</span>';
-    return '<span class="u-mute">等待对应身份操作；可在顶部切换身份标签查看对应操作。</span>';
+    return '<span class="u-mute">等待相关业务方处理。</span>';
   }
   function moneyPanel(type='handover',no=current().no){
     const actions=window.xhLedgerSourceActions?.(type,no)||'';
@@ -12321,16 +12337,16 @@ body.auth-mode .auth-wrap .grid{width:100%}
       return pageHead(trade,{n:'我的业务',t:'发起的商单与承接的业务合并展示，可按角色筛选'},btn('新增商单',"wfNew()",true))+banner+tabs+card('业务记录',list.length?'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>商单</th><th>我的角色</th><th>需求方</th><th>供给方</th><th>阶段</th><th>操作</th></tr></thead><tbody>'+list.map(x=>orderRow(x,`<td>${[isOwner(x)?'发起':'',isSeller(x)?'承接':''].filter(Boolean).join(' / ')||'相关'}</td>`)).join('')+'</tbody></table></div>':'<div class="empty"><h4>暂无可筛选的业务记录</h4><p>发布商单，或投标中标后进入履约，都会汇总到这里。</p></div>');
     }
     const list=orders().filter(x=>S.role==='ops'||(seller?sellerParty(x)&&x.stage>=3:ownerParty(x)));
-    return (S.role==='ops'?'':pageHead(trade,{n:seller?'我的接单':'我的发单',t:'列表与业务详情使用同一份会话记录'},(!seller&&xhCanIssue()?btn('新增商单',"wfNew()",true):'')))+banner+card('业务记录',list.length?'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>商单</th><th>需求方</th><th>供给方</th><th>阶段</th><th>操作</th></tr></thead><tbody>'+list.map(x=>orderRow(x)).join('')+'</tbody></table></div>':'<div class="empty"><h4>暂无业务记录</h4><p>已中标后进入我的接单，投标记录单独查看。</p></div>');
+    return (S.role==='ops'?'':pageHead(trade,{n:seller?'我的接单':'我的发单',t:'查看商单及履约进度'},(!seller&&xhCanIssue()?btn('新增商单',"wfNew()",true):'')))+banner+card('业务记录',list.length?'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>商单</th><th>需求方</th><th>供给方</th><th>阶段</th><th>操作</th></tr></thead><tbody>'+list.map(x=>orderRow(x)).join('')+'</tbody></table></div>':'<div class="empty"><h4>暂无业务记录</h4><p>已中标后进入我的接单，投标记录单独查看。</p></div>');
   }
   window.PG_trade_all_orders=()=>pageHead(trade,pageOf('trade','all-orders'))+listPage(false);
   window.PG_trade_my_orders=()=>listPage(false);window.PG_trade_my_tasks=()=>listPage(true);
-  window.wfNew=()=>{if(!xhCanIssue())return deny('请切换到需求方身份后发单；政务领导不能发单');S.workflowDraft={};go('trade','create');};
-  window.PG_trade_create=()=>{const d=S.workflowDraft||{};return pageHead(trade,pageOf('trade','create'))+banner+card('发单资料',`<div class="wf-form">${field('wfTitle','商单名称 *',d.title||'')}${field('wfBudgetMin','参考预算下限（元）',d.budgetMin||'','number')}${field('wfBudget','参考预算上限（元）*',d.budget||'','number')}<label for="wfType">商单类型</label><select id="wfType">${ORDER_TYPES.map(t=>`<option ${d.type===t?'selected':''}>${t}</option>`).join('')}</select>${field('wfRegion','拍摄地区',d.region||'北京 · 门头沟')}${field('wfStart','交付开始日期',d.start||'','date')}${field('wfEnd','交付截止日期',d.end||'','date')}${field('wfRefs','参考附件文件索引',d.refs||'')}${field('wfRecruitUntil','招募截止 *',d.recruitUntil||new Date(Date.now()+7*86400000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16),'datetime-local')}<label for="wfDesc">需求与验收标准 *</label><textarea id="wfDesc" rows="5">${esc(d.description||'')}</textarea></div><div class="wf-actions">${btn('保存草稿','wfSaveDraft()')}${btn('发布商单','wfCreate()',true)}</div><div class="wf-hint">预算仅作需求参考，不锁定资金；资料仅在当前页面会话中保存。</div>`);};
+  window.wfNew=()=>{if(!xhCanIssue())return deny('仅企业可发单');S.workflowDraft={};go('trade','create');};
+  window.PG_trade_create=()=>{const d=S.workflowDraft||{};return pageHead(trade,pageOf('trade','create'))+banner+card('发单资料',`<div class="wf-form">${field('wfTitle','商单名称 *',d.title||'')}${field('wfBudgetMin','参考预算下限（元）',d.budgetMin||'','number')}${field('wfBudget','参考预算上限（元）*',d.budget||'','number')}<label for="wfType">商单类型</label><select id="wfType">${ORDER_TYPES.map(t=>`<option ${d.type===t?'selected':''}>${t}</option>`).join('')}</select>${field('wfRegion','拍摄地区',d.region||'北京 · 门头沟')}${field('wfStart','交付开始日期',d.start||'','date')}${field('wfEnd','交付截止日期',d.end||'','date')}${field('wfRefs','参考附件文件索引',d.refs||'')}${field('wfRecruitUntil','招募截止 *',d.recruitUntil||new Date(Date.now()+7*86400000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16),'datetime-local')}<label for="wfDesc">需求与验收标准 *</label><textarea id="wfDesc" rows="5">${esc(d.description||'')}</textarea></div><div class="wf-actions">${btn('保存草稿','wfSaveDraft()')}${btn('发布商单','wfCreate()',true)}</div><div class="wf-hint">预算仅作需求参考，不锁定资金。</div>`);};
   function readDraft(){return {title:value('wfTitle'),budget:+value('wfBudget'),budgetMin:+value('wfBudgetMin'),type:value('wfType'),region:value('wfRegion'),start:value('wfStart'),end:value('wfEnd'),refs:value('wfRefs'),recruitUntil:value('wfRecruitUntil'),description:value('wfDesc')};}
   function writeOrder(d,draft){let x=orders().find(x=>x.no===S.workflowDraft?.no&&x.stage===0&&ownerParty(x));if(!x){x={no:'MTG-'+Date.now(),ownerRole:S.role,ownerId:subjectId(),owner:subjectName(),sellerRole:'',supplier:'',bids:[],versions:[],audit:0,logs:[],contract:''};orders().unshift(x);}Object.assign(x,d,{stage:draft?0:1});S.workflowDraft={...d,no:x.no};log(x,draft?'保存草稿':'发布需求，参考预算不锁定资金');active(x);go('trade','my-orders');}
-  window.wfSaveDraft=()=>{if(!xhCanIssue())return deny('请切换到需求方身份后发单；政务领导不能发单');const d=readDraft();if(!d.title)return deny('请填写商单名称');writeOrder(d,true);};
-  window.wfCreate=()=>{if(!xhCanIssue())return deny('请切换到需求方身份后发单；政务领导不能发单');if(!kycOK())return layer4('kyc');const d=readDraft();if(!d.title||!d.description||!Number.isFinite(d.budget)||d.budget<=0)return deny('请填写名称、正数预算和需求说明');if(d.budgetMin>d.budget)return deny('预算下限不能高于上限');if(d.start&&d.end&&d.start>d.end)return deny('交付开始不能晚于截止日期');if(!d.recruitUntil||!Number.isFinite(new Date(d.recruitUntil).getTime())||new Date(d.recruitUntil).getTime()<=Date.now())return deny('请填写未来的招募截止时间');writeOrder(d,false);};
+  window.wfSaveDraft=()=>{if(!xhCanIssue())return deny('仅企业可发单');const d=readDraft();if(!d.title)return deny('请填写商单名称');writeOrder(d,true);};
+  window.wfCreate=()=>{if(!xhCanIssue())return deny('仅企业可发单');if(!kycOK())return layer4('kyc');const d=readDraft();if(!d.title||!d.description||!Number.isFinite(d.budget)||d.budget<=0)return deny('请填写名称、正数预算和需求说明');if(d.budgetMin>d.budget)return deny('预算下限不能高于上限');if(d.start&&d.end&&d.start>d.end)return deny('交付开始不能晚于截止日期');if(!d.recruitUntil||!Number.isFinite(new Date(d.recruitUntil).getTime())||new Date(d.recruitUntil).getTime()<=Date.now())return deny('请填写未来的招募截止时间');writeOrder(d,false);};
   window.PG_portal_demand_hall=()=>pageHead(modOf('portal'),pageOf('portal','demand-hall'))+banner+card('可投标商单',orders().filter(x=>live(x)&&[1,2].includes(x.stage)).map(x=>`<div class="wf-split" style="padding:12px 0;border-bottom:1px solid var(--line2)"><div class="demo-order-summary">${xhPhotoImg(x.photo||xhPhotoFor(x.title),'demo-hall-photo',x.title)}<div><b>${esc(x.title)}</b><div class="wf-hint">${esc(x.owner)} · 参考预算 ${money(x.budget)} · ${x.bids.filter(b=>b.status==='active').length} 份有效投标</div></div></div><div>${btn('查看业务',`wfSelect('${x.no}')`)} ${SELLER.includes(S.role)&&xhSupplyMode()&&x.ownerId!==subjectId()?btn('投标',`wfSelect('${x.no}','bid')`,true):''}</div></div>`).join('')||'<div class="empty"><h4>暂无招募中商单</h4></div>');
   window.PG_trade_bid=()=>{const x=current(),b=x.bids.find(b=>b.role===S.role&&b.subjectId===subjectId()&&b.status==='active');return title(x,'投标报价')+card('填写报价',`<div class="wf-form">${field('wfBidPrice','报价（元）*',b?.price||'','number')}${field('wfBidDays','工期（天）*',b?.days||'','number')}<label for="wfBidPlan">方案 *</label><textarea id="wfBidPlan" rows="4">${esc(b?.plan||'')}</textarea></div><div class="wf-actions">${btn(b?'修改并重提':'提交投标','wfBid()',true)}${b?btn('撤回投标','wfWithdraw()'):''}</div>`);};
   window.wfBid=()=>{const x=current();if(!live(x)||!recruitOpen(x)||![1,2].includes(x.stage)||!SELLER.includes(S.role)||!xhSupplyMode()||x.ownerId===subjectId())return deny('仅制作供给方可在招募 / 待选标阶段投标');if(!kycOK())return layer4('kyc');const price=+value('wfBidPrice'),days=+value('wfBidDays'),plan=value('wfBidPlan');if(!(price>0)||!Number.isFinite(price)||!(days>0)||!Number.isInteger(days)||!plan)return deny('请填写有效报价、整数工期与方案');let b=x.bids.find(b=>b.role===S.role&&b.subjectId===subjectId());if(!b){b={id:Date.now(),role:S.role,subjectId:subjectId(),name:subjectName()};x.bids.push(b);}Object.assign(b,{price,days,plan,status:'active'});move(x,2,'收到投标，进入待选标');};
@@ -12350,7 +12366,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.wfDepositConfirm=()=>{const x=current();if(!guard(x,[5],'ops'))return deny('保证金支付确认仅限平台运营操作');move(x,6,'平台运营已确认保证金支付，可登记交付版本');};
   /* 兼容旧入口：历史代码里的 wfReady 统一转到运营确认。 */
   window.wfReady=window.wfDepositConfirm;
-  window.PG_trade_deliver=()=>{const x=current();return title(x,'交付版本登记')+card('已登记版本',versions(x))+([6,7,8,9].includes(x.stage)&&canSeller(x)?card('登记本地交付资料',`<div class="wf-form"><label for="wfFile">选择本地文件 *</label><input id="wfFile" type="file">${field('wfDeliveryNote','版本说明 *')}<label for="wfKind">版本类型</label><select id="wfKind"><option>初稿</option><option ${x.stage===8?'selected':''}>修改稿</option><option>终稿</option></select></div><div class="wf-actions">${btn('登记交付版本','wfDeliver()',true)}${x.stage===9?btn('提交发单方自审','wfSendAudit()',true):''}</div><div class="wf-hint">真实文件仅保存在当前会话，支持预览与下载；单文件 ≤ 20 MB，全部版本合计 ≤ 100 MB。不上传服务器、不生成虚假存证。终稿登记后才能送审。</div>`):card('当前待办',next(x)));};
+  window.PG_trade_deliver=()=>{const x=current();return title(x,'交付版本登记')+card('已登记版本',versions(x))+([6,7,8,9].includes(x.stage)&&canSeller(x)?card('登记本地交付资料',`<div class="wf-form"><label for="wfFile">选择本地文件 *</label><input id="wfFile" type="file">${field('wfDeliveryNote','版本说明 *')}<label for="wfKind">版本类型</label><select id="wfKind"><option>初稿</option><option ${x.stage===8?'selected':''}>修改稿</option><option>终稿</option></select></div><div class="wf-actions">${btn('登记交付版本','wfDeliver()',true)}${x.stage===9?btn('提交发单方自审','wfSendAudit()',true):''}</div><div class="wf-hint">单文件 ≤ 20 MB，全部版本合计 ≤ 100 MB。终稿登记后才能送审。</div>`):card('当前待办',next(x)));};
   window.wfDeliver=()=>{const x=current();if(!guard(x,[6,7,8,9],'seller'))return;const f=document.getElementById('wfFile')?.files[0],note=value('wfDeliveryNote'),kind=value('wfKind');if(!f||!note)return deny('请选择本地文件并填写版本说明');if(x.stage===6&&kind!=='初稿')return deny('首次交付请登记初稿');if(!xhFiles.validate([f],x.versions.map(v=>v.fileId).filter(Boolean)))return;x.versions.push({file:f.name,fileId:xhFiles.add(f,()=>canRead(x)),size:f.size,note,kind,at:stamp()});if(x.audit===6)x.audit=7;move(x,kind==='终稿'?9:kind==='修改稿'?8:7,'登记'+kind+'：'+f.name);};
   /* V7：送审后订单仍停在 S9（终稿已登记），审核进度由 AUDIT_STEPS 表达 ——
      S10 是「审核完成」终态，不是「审核中」。这样避免「S10 既是进行中又是终态」。 */
@@ -12377,7 +12393,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.odNextAction=()=>null;
   // 投放只记录线下准备、外部人工发布和人工取数，不生成切片或执行结算。
   const pst={draft:['gray','P0 草稿'],recruit:['b','P1 已指派'],running:['b','P2 投放中'],expired:['a','P3 已截止，待取数'],recorded:['b','P4 取数已登记'],closed:['g','P5 已结案']};
-  PREHEAT_TASKS.forEach(t=>{if(t.st==='settling')t.st='recorded';t.ownerRole=t.owner.includes('文化和旅游局')?'gov':'ent';t.ownerId=xhDefaultSubject(t.ownerRole);t.pubsData=t.no==='PH-2026-001'?PH_PUBS.map((p,i)=>({...p,id:i+1,note:'平台示例取数，非接口数据'})):[];t.logs=[{at:stamp(),by:'示例数据',text:pst[t.st][1]}];});
+  PREHEAT_TASKS.forEach(t=>{if(t.st==='settling')t.st='recorded';t.ownerRole=t.owner.includes('文化和旅游局')?'gov':'ent';t.ownerId=xhDefaultSubject(t.ownerRole);t.pubsData=t.no==='PH-2026-001'?PH_PUBS.map((p,i)=>({...p,id:i+1,note:'人工取数'})):[];t.logs=[{at:stamp(),by:'系统',text:pst[t.st][1]}];});
   PH_TABS.splice(0,PH_TABS.length,['all','全部'],...Object.entries(pst).map(([k,v])=>[k,v[1]]));Object.assign(PH_ST,pst);
   const preheat=modOf('preheat');preheat.pages.forEach(p=>{p.t='线下准备切片、发布、人工取数与资料归档；结算按约定口径登记';p.k=['渠道双方线下对接','人工取数与核对','结算台账独立维护'];});
   Object.assign(preheat.pages.find(p=>p.id==='create'),{n:'登记投放任务',st:'P0–P1'});Object.assign(preheat.pages.find(p=>p.id==='settle'),{n:'投放资料结案',st:'P3–P5',r:['gov','media','ent','creator','ops']});
@@ -12416,13 +12432,13 @@ body.auth-mode .auth-wrap .grid{width:100%}
       +card('报价口径说明',kvRows([['CPM','按千次展示计价，播放量人工取数后结算'],['CPC','按点击计价，需方与发布方线下约定点击口径'],['时长','按包段计价（如 24 / 48 小时），含置顶等附加权益'],['结算','平台不计费、不托管资金；结算台账由运营独立登记']]))
       +'<p class="wf-hint">需求方登记任务时选择报价，已指派的任务显示在分发任务大厅。</p>';
   };
-  window.phQuoteEdit=id=>{if(!PH_TAKER.includes(S.role))return deny('仅发布方（融媒体）可维护报价');const q=S.mediaQuotes.find(x=>x.id===id&&x.media===subjectName());if(id&&!q)return deny('无权维护该报价');
+  window.phQuoteEdit=id=>{if(!PH_TAKER.includes(S.role))return deny('仅发布方可维护报价');const q=S.mediaQuotes.find(x=>x.id===id&&x.media===subjectName());if(id&&!q)return deny('无权维护该报价');
     confirmDialog({title:q?'编辑报价档位':'新增报价档位',sub:'需方按此报价筛选',layout:'center',closeButton:true,
       body:'<div class="wf-form"><label for="qqAcct">发布账号 *</label><select id="qqAcct">'+channels().filter(a=>a.st==='on'&&a.subjectId===subjectId()).map(a=>`<option ${q&&q.acct.includes(a.acct)?'selected':''}>${esc(a.plat+' · '+a.acct+'（'+a.fans+'粉）')}</option>`).join('')+'</select><label for="qqMode">计费方式 *</label><select id="qqMode">'+QUOTE_MODES.map(([v,n])=>`<option value="${v}" ${q&&q.mode===v?'selected':''}>${n}</option>`).join('')+'</select><label for="qqTier">档位说明 *</label><input id="qqTier" value="'+esc(q?.tier||'')+'" placeholder="如 15s 竖屏 / 24 小时包段"><label for="qqPrice">报价 *</label><input id="qqPrice" type="number" min="0" step="0.01" value="'+esc(q?.price??'')+'"><label for="qqNote">补充说明</label><input id="qqNote" value="'+esc(q?.note||'')+'"></div>',
       acts:[{n:'取消',f:'closeModal()'},{n:'保存报价',f:`phQuoteSave('${id||''}')`,primary:true}]});
   };
-  window.phQuoteSave=id=>{if(!PH_TAKER.includes(S.role))return deny('仅发布方（融媒体）可维护报价');const acct=value('qqAcct'),mode=value('qqMode'),tier=value('qqTier'),price=+value('qqPrice'),note=value('qqNote');if(!acct||!mode||!tier)return deny('请填写账号、计费方式与档位说明');if(!(price>0)||!Number.isFinite(price))return deny('请填写大于 0 的报价');const unit=({cpm:'元 / 千次展示',cpc:'元 / 点击',dur:'元 / 包段'})[mode];let q=S.mediaQuotes.find(x=>x.id===id&&x.media===subjectName());if(id&&!q)return deny('无权维护该报价');if(!q){q={id:'Q-'+Date.now(),media:subjectName()};S.mediaQuotes.push(q);}Object.assign(q,{acct,mode,tier,price,unit,note});closeModal();render();toast('报价档位已保存，需方可按预算筛选到');};
-  window.phQuoteDel=id=>{if(!PH_TAKER.includes(S.role))return deny('仅发布方（融媒体）可维护报价');const i=S.mediaQuotes.findIndex(x=>x.id===id&&x.media===subjectName());if(i<0)return;S.mediaQuotes.splice(i,1);render();toast('报价档位已删除');};
+  window.phQuoteSave=id=>{if(!PH_TAKER.includes(S.role))return deny('仅发布方可维护报价');const acct=value('qqAcct'),mode=value('qqMode'),tier=value('qqTier'),price=+value('qqPrice'),note=value('qqNote');if(!acct||!mode||!tier)return deny('请填写账号、计费方式与档位说明');if(!(price>0)||!Number.isFinite(price))return deny('请填写大于 0 的报价');const unit=({cpm:'元 / 千次展示',cpc:'元 / 点击',dur:'元 / 包段'})[mode];let q=S.mediaQuotes.find(x=>x.id===id&&x.media===subjectName());if(id&&!q)return deny('无权维护该报价');if(!q){q={id:'Q-'+Date.now(),media:subjectName()};S.mediaQuotes.push(q);}Object.assign(q,{acct,mode,tier,price,unit,note});closeModal();render();toast('报价档位已保存，需方可按预算筛选到');};
+  window.phQuoteDel=id=>{if(!PH_TAKER.includes(S.role))return deny('仅发布方可维护报价');const i=S.mediaQuotes.findIndex(x=>x.id===id&&x.media===subjectName());if(i<0)return;S.mediaQuotes.splice(i,1);render();toast('报价档位已删除');};
   function phCurrent(){return PREHEAT_TASKS.find(t=>t.no===S.phNo)||PREHEAT_TASKS[0];}
   function phOwner(t){return S.role==='ops'||(S.role===t.ownerRole&&t.ownerId===subjectId()&&xhDemandMode());}
   /* V7：接投放任务仅融媒体（PH_TAKER）；发投放任务为全部四个标签（PH_ISSUER）。 */
@@ -12466,13 +12482,13 @@ body.auth-mode .auth-wrap .grid{width:100%}
       +(rejected?card('已拒单','<p>你已拒绝本投放单的邀约。如需重新参与，请联系需求方重新发起邀请。</p>')
         :card('接单并回填发布链接（一步闭环）',`<p>在自有平台账号手动发布，平台不代发。<b>回填发布链接即完成闭环</b>，无需再单独登记接单。</p><div class="wf-form"><label for="ppAccount">自有已核验账号 *</label><select id="ppAccount">${MEDIA_ACCTS.filter(a=>a.st==='on').map(a=>`<option>${esc(a.plat+' · '+a.acct)}</option>`).join('')}</select>${field('ppSlice','使用切片 / 文件索引 *',t.index||'')}${field('ppLink','已发布链接 *')}</div><div class="wf-actions">${btn('回填链接并完成闭环','phRecordLink()',true)}${btn('拒单','phReject()')}</div><p class="wf-hint">拒单后需方会看到你的拒单状态，可重新选择其他发布方。</p>`))
       +card('已登记发布',pubsTable(t));};
-  window.phReject=()=>{const t=phCurrent();if(!PH_TAKER.includes(S.role))return deny('仅发布方（融媒体）可拒单');if(!['recruit','running'].includes(t.st))return deny('当前状态不可拒单');t.rejected=t.rejected||[];const org=roleOf('media').org;if(t.rejected.includes(org))return deny('你已拒单');t.rejected.push(org);log(t,org+' 拒单');render();toast('已拒单，需方会看到你的拒单状态');};
-  window.phRecordAccept=()=>{const t=phCurrent();if(!PH_TAKER.includes(S.role))return deny('仅发布方（融媒体）可接单');if((t.rejected||[]).includes(roleOf('media').org))return deny('你已拒单，如需重新参与请联系需求方');if(!['recruit','running'].includes(t.st))return deny('当前状态不可接单');if(!value('ppAccount')||!value('ppSlice'))return deny('请选择核验账号并填写切片索引');t.accepted={account:value('ppAccount'),slice:value('ppSlice')};log(t,'发布方登记接单，等待线下发布后回填链接');toast('已登记接单，请在自有账号发布后回填链接');};
+  window.phReject=()=>{const t=phCurrent();if(!PH_TAKER.includes(S.role))return deny('仅发布方可拒单');if(!['recruit','running'].includes(t.st))return deny('当前状态不可拒单');t.rejected=t.rejected||[];const org=roleOf('media').org;if(t.rejected.includes(org))return deny('你已拒单');t.rejected.push(org);log(t,org+' 拒单');render();toast('已拒单，需方会看到你的拒单状态');};
+  window.phRecordAccept=()=>{const t=phCurrent();if(!PH_TAKER.includes(S.role))return deny('仅发布方可接单');if((t.rejected||[]).includes(roleOf('media').org))return deny('你已拒单，如需重新参与请联系需求方');if(!['recruit','running'].includes(t.st))return deny('当前状态不可接单');if(!value('ppAccount')||!value('ppSlice'))return deny('请选择核验账号并填写切片索引');t.accepted={account:value('ppAccount'),slice:value('ppSlice')};log(t,'发布方登记接单，等待线下发布后回填链接');toast('已登记接单，请在自有账号发布后回填链接');};
   /* V7 ③：回填链接即闭环 —— 不再要求先「登记接单」，链接回填后直接进入投放中。 */
-  window.phRecordLink=()=>{const t=phCurrent();if(!PH_TAKER.includes(S.role))return deny('仅发布方（融媒体）可回填链接');if((t.rejected||[]).includes(roleOf('media').org))return deny('你已拒单，如需重新参与请联系需求方');if(!['recruit','running'].includes(t.st))return deny('当前状态不可回填');const acct=value('ppAccount'),slice=value('ppSlice'),link=value('ppLink');if(!acct||!slice)return deny('请选择核验账号并填写切片索引');if(!/^https?:\/\/\S+$/i.test(link))return deny('请填写 http 或 https 发布链接');if(t.pubsData.some(p=>p.link===link))return deny('该发布链接已经登记');t.pubsData.push({id:Date.now(),media:roleOf('media').org,plat:acct,slice,link,plays:null,fetched:''});t.st='running';log(t,'P2 已回填发布链接，闭环完成：'+link);render();toast('发布链接已回填，闭环完成，状态为投放中');};
+  window.phRecordLink=()=>{const t=phCurrent();if(!PH_TAKER.includes(S.role))return deny('仅发布方可回填链接');if((t.rejected||[]).includes(roleOf('media').org))return deny('你已拒单，如需重新参与请联系需求方');if(!['recruit','running'].includes(t.st))return deny('当前状态不可回填');const acct=value('ppAccount'),slice=value('ppSlice'),link=value('ppLink');if(!acct||!slice)return deny('请选择核验账号并填写切片索引');if(!/^https?:\/\/\S+$/i.test(link))return deny('请填写 http 或 https 发布链接');if(t.pubsData.some(p=>p.link===link))return deny('该发布链接已经登记');t.pubsData.push({id:Date.now(),media:roleOf('media').org,plat:acct,slice,link,plays:null,fetched:''});t.st='running';log(t,'P2 已回填发布链接，闭环完成：'+link);render();toast('发布链接已回填，闭环完成，状态为投放中');};
   window.PG_preheat_detail=()=>{const t=phCurrent();return phHead(t)+card('投放资料',kvRows([['需求方',esc(t.owner)],['切片资料',esc(t.index||'未登记切片包索引')],['约定截止日',esc(t.showEnd||'未登记')],['费用约定',esc(t.rule||'双方线下约定，平台不计费')]]))+card('发布记录',pubsTable(t))+(phOwner(t)&&t.st==='running'?card('人工登记展示截止',`<div class="wf-form">${field('ppCloseDate','实际截止日期 *','','date')}${field('ppCloseNote','截止说明 *')}</div><div class="wf-actions">${btn('登记展示已截止','phExpire()',true)}</div><p class="wf-hint">登记后不再允许接单和新增链接；不使用后台定时任务。</p>`):'')+(['expired','recorded','closed'].includes(t.st)?btn('取数登记与结案',"go('preheat','settle')",true):'')+card('操作记录',history(t));};
   window.phExpire=()=>{const t=phCurrent();if(!phOwner(t)||t.st!=='running')return deny('仅需求方或运营可登记投放截止');if(!value('ppCloseDate')||!value('ppCloseNote'))return deny('请填写实际截止日期与说明');t.st='expired';t.closeAt=value('ppCloseDate');log(t,'P3 展示截止：'+t.closeAt+'；'+value('ppCloseNote'));render();};
-  window.PG_preheat_settle=()=>{const t=phCurrent();return phHead(t)+card('人工取数记录',pubsTable(t))+(t.st==='expired'&&phOwner(t)?card('逐条填写线下核对的数据',`<div class="wf-form">${t.pubsData.map(p=>field('plays_'+p.id,'播放量 · '+p.slice,p.plays??'','number')).join('')}${field('ppFetched','取数时间 *','','datetime-local')}${field('ppProof','取数凭证索引 *')}</div><div class="wf-actions">${btn('保存人工取数','phRecordMetrics()',true)}</div><p class="wf-hint">数值只做展示汇总，不按 CPM 或服务费计算应付金额。</p>`):'')+(t.st==='recorded'&&phOwner(t)?card('资料结案',`<div class="wf-form">${field('ppCloseReport','结案资料索引 *')}</div><div class="wf-actions">${btn('确认资料结案','phArchiveRecord()',true)}</div>`):'')+(t.st==='closed'?card('已结案',`<p>结案资料：${esc(t.report||'平台示例结案资料')}</p><p>结案不代表任何款项已结清，台账由运营从本任务带入后补填。</p>`):'')+moneyPanel('task',t.no);};
+  window.PG_preheat_settle=()=>{const t=phCurrent();return phHead(t)+card('人工取数记录',pubsTable(t))+(t.st==='expired'&&phOwner(t)?card('逐条填写线下核对的数据',`<div class="wf-form">${t.pubsData.map(p=>field('plays_'+p.id,'播放量 · '+p.slice,p.plays??'','number')).join('')}${field('ppFetched','取数时间 *','','datetime-local')}${field('ppProof','取数凭证索引 *')}</div><div class="wf-actions">${btn('保存人工取数','phRecordMetrics()',true)}</div><p class="wf-hint">数值只做展示汇总，不按 CPM 或服务费计算应付金额。</p>`):'')+(t.st==='recorded'&&phOwner(t)?card('资料结案',`<div class="wf-form">${field('ppCloseReport','结案资料索引 *')}</div><div class="wf-actions">${btn('确认资料结案','phArchiveRecord()',true)}</div>`):'')+(t.st==='closed'?card('已结案',`<p>结案资料：${esc(t.report||'暂无结案资料')}</p><p>结案不代表任何款项已结清，台账由运营从本任务带入后补填。</p>`):'')+moneyPanel('task',t.no);};
   window.phRecordMetrics=()=>{const t=phCurrent();if(!phOwner(t)||t.st!=='expired')return deny('当前状态或角色不能登记取数');if(!t.pubsData.length)return deny('无发布链接，不能登记取数');if(!value('ppFetched')||!value('ppProof'))return deny('请填写取数时间与凭证索引');const vals=t.pubsData.map(p=>value('plays_'+p.id));if(vals.some(v=>!/^\d+$/.test(v)||!Number.isSafeInteger(+v)))return deny('每条播放量均需填写非负整数');t.pubsData.forEach((p,i)=>{p.plays=+vals[i];p.fetched=value('ppFetched');p.proof=value('ppProof');});t.st='recorded';log(t,'P4 人工取数已登记，不计算结算金额');render();};
   window.phArchiveRecord=()=>{const t=phCurrent();if(!phOwner(t)||t.st!=='recorded')return deny('人工取数登记完成后才能结案');if(!value('ppCloseReport'))return deny('请填写结案资料索引');t.report=value('ppCloseReport');t.st='closed';log(t,'P5 资料已结案：'+t.report+'；不代表款项结清');render();};
   ['phPublish','phGenStart','phAccept','phBackfill','phDistSubmit','phTimerSet','phConfirmSettle'].forEach(k=>window[k]=()=>deny('此入口已停用，请使用投放资料登记页面'));
@@ -12482,7 +12498,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.wfSubjectSubmit=()=>{if(!value('wfSubject')||!value('wfSubjectIndex'))return deny('请填写主体名称及材料索引');S.subjectName=value('wfSubject');S.subjectIndex=value('wfSubjectIndex');S.kyc=false;S.kycPending=true;render();};
   window.wfSubjectChecked=()=>{if(!S.kycPending)return;S.kyc=true;S.kycPending=false;render();toast('人工核对结果已记录');};
   const dpDescription='平台记录争议与处置意见；资金与款项按双方合同约定自行处理。';
-  window.PG_trade_dispute=()=>pageHead(trade,{n:'争议记录',t:dpDescription})+banner+card('登记线下争议',`<div class="wf-form">${field('wfDisputeOrder','关联商单编号 *',current().no)}<label for="wfDisputeNote">争议说明及诉求 *</label><textarea id="wfDisputeNote" rows="4"></textarea>${field('wfDisputeProof','证据资料索引 *')}</div><div class="wf-actions">${btn('登记争议','wfDisputeSave()',true)}</div>`)+card('本次会话争议记录',(S.localDisputes||[]).map(d=>`<p><b>${esc(d.no)} · ${esc(d.order)}</b> · ${d.result?'处置意见已登记':'待登记意见'}<br>${esc(d.note)}<br>证据：${esc(d.proof)}${d.result?'<br>意见：'+esc(d.result):''}</p>`).join('')||'<p>暂无记录。</p>');
+  window.PG_trade_dispute=()=>pageHead(trade,{n:'争议记录',t:dpDescription})+banner+card('登记线下争议',`<div class="wf-form">${field('wfDisputeOrder','关联商单编号 *',current().no)}<label for="wfDisputeNote">争议说明及诉求 *</label><textarea id="wfDisputeNote" rows="4"></textarea>${field('wfDisputeProof','证据资料索引 *')}</div><div class="wf-actions">${btn('登记争议','wfDisputeSave()',true)}</div>`)+card('争议记录',(S.localDisputes||[]).map(d=>`<p><b>${esc(d.no)} · ${esc(d.order)}</b> · ${d.result?'处置意见已登记':'待登记意见'}<br>${esc(d.note)}<br>证据：${esc(d.proof)}${d.result?'<br>意见：'+esc(d.result):''}</p>`).join('')||'<p>暂无记录。</p>');
   window.PG_trade_dispute_detail=window.PG_trade_dispute;
   window.wfDisputeSave=()=>{if(!OWNER.includes(S.role))return deny('仅业务主体可登记争议');if(!value('wfDisputeOrder')||!value('wfDisputeNote')||!value('wfDisputeProof'))return deny('请填写商单、争议说明和证据索引');S.localDisputes??=[];S.localDisputes.push({no:'DP-'+Date.now(),order:value('wfDisputeOrder'),note:value('wfDisputeNote'),proof:value('wfDisputeProof'),by:S.role});render();toast('已登记争议，不执行任何资金动作');};
 
@@ -12522,12 +12538,12 @@ body.auth-mode .auth-wrap .grid{width:100%}
     if(S.hallTab==='supply')return head+tabs+panel(hallSupplyPane(roleOf(S.role)));
     return head+tabs+panel(card('查询商单',`<form onsubmit="event.preventDefault();S.hqKw=document.getElementById('wfHallQ').value;render()" class="wf-actions"><input class="inp" id="wfHallQ" placeholder="搜索商单名称、编号或需求方" value="${esc(S.hqKw||'')}" style="flex:1"><button class="btn primary" type="submit">查询</button>${btn('清空',"S.hqKw='';render()")}</form>`)+card('可投标商单',list.map(x=>`<div class="wf-split" style="padding:12px 0;border-bottom:1px solid var(--line2)"><div class="demo-order-summary">${xhPhotoImg(x.photo||xhPhotoFor(x.title),'demo-hall-photo',x.title)}<div><b>${esc(x.title)}</b><div class="wf-hint">${esc(x.owner)} · 参考预算 ${money(x.budget)} · ${x.bids.filter(b=>b.status==='active').length} 份有效投标</div></div></div><div>${btn('查看业务',`wfSelect('${x.no}')`)} ${SELLER.includes(S.role)&&xhSupplyMode()&&x.ownerId!==subjectId()?btn('投标',`wfSelect('${x.no}','bid')`,true):''}</div></div>`).join('')||'<div class="empty"><h4>没有符合条件的招募商单</h4><p>可尝试清空关键词。</p></div>'));
   };
-  window.PG_messages_messages=()=>{const xs=orders().filter(x=>canRead(x)).flatMap(x=>x.logs.map(l=>({...l,no:x.no,title:x.title}))).reverse();return pageHead(modOf('messages'),{n:'业务操作通知',t:'仅展示本次会话的业务操作，不连接短信、邮件或银行回调'})+banner+card('当前可见业务记录',xs.length?'<div class="wf-log">'+xs.map(l=>`<p><b>${esc(l.title)}</b><br>${esc(l.text)}<br><span class="u-mute">${esc(l.at)} · ${esc(l.by)}</span><br>${btn('查看业务',`wfSelect('${l.no}')`)}</p>`).join('')+'</div>':'<p>暂无可见业务操作。</p>');};
+  window.PG_messages_messages=()=>{const xs=orders().filter(x=>canRead(x)).flatMap(x=>x.logs.map(l=>({...l,no:x.no,title:x.title}))).reverse();return pageHead(modOf('messages'),{n:'业务操作通知',t:'查看业务操作记录'})+banner+card('当前可见业务记录',xs.length?'<div class="wf-log">'+xs.map(l=>`<p><b>${esc(l.title)}</b><br>${esc(l.text)}<br><span class="u-mute">${esc(l.at)} · ${esc(l.by)}</span><br>${btn('查看业务',`wfSelect('${l.no}')`)}</p>`).join('')+'</div>':'<p>暂无可见业务操作。</p>');};
   window.PG_preheat_pool=()=>pageHead(preheat,{n:'渠道资料目录',t:'渠道资料与账号绑定信息'})+banner+card('渠道目录','<div class="tbl-wrap"><table class="tbl"><thead><tr><th>渠道</th><th>操作方式</th><th>接口连接</th></tr></thead><tbody>'+CHANNEL_POOL.map(c=>`<tr><td>${esc(c.n)}</td><td>双方线下联系与手动发布</td><td><span class="chip gray">线下对接</span></td></tr>`).join('')+'</tbody></table></div>');
   const oldSecurity=window.PG_account_security;
   window.PG_account_security=()=>pageHead(modOf('account'),{n:'账号安全说明',t:'账号与身份安全管理'})+banner+card('能力边界','<p>登录验证码通过短信或邮箱发送，登录会话按平台安全策略管理。角色切换用于展示各岗位业务权限。</p><p>请妥善保管账号密码，勿向他人透露验证码。</p>');
   const oldLogin=window.PG_account_login;window.PG_account_login=()=>oldLogin().replace('<div class="grid','<div class="auth-note" role="note"><i data-lucide="info"></i><span>登录说明：验证码将发送至绑定手机号，平台不会以任何形式索要您的密码或验证码。</span></div><div class="grid');
-  window.renderConsole=()=>{$('csl').classList.toggle('open',S.cslOn);if(!S.cslOn)return;const x=current();$('cslBody').innerHTML=`<div class="sec">控制台</div><div class="stat">当前页面会话内的业务状态。阶段跳转用于快速定位业务流程节点。</div><div class="sec">身份切换</div><div class="row2">${ROLES.map(r=>`<div class="mini" onclick="enterAs('${r.id}')">${r.n}</div>`).join('')}</div><div class="sec">当前业务 ${esc(x.no)}</div><div class="stat">S${x.stage} ${ORDER_STEPS[x.stage].n}</div><div class="row2">${ORDER_STEPS.map((s,i)=>`<div class="mini" onclick="jumpStep(${i})">${s.id} ${s.n}</div>`).join('')}</div><div class="mini" onclick="closureAskReset()">重置业务状态</div>`;};
+  window.renderConsole=()=>{$('csl').classList.toggle('open',S.cslOn);if(!S.cslOn)return;const x=current();$('cslBody').innerHTML=`<div class="sec">控制台</div><div class="sec">当前业务 ${esc(x.no)}</div><div class="stat">S${x.stage} ${ORDER_STEPS[x.stage].n}</div><div class="row2">${ORDER_STEPS.map((s,i)=>`<div class="mini" onclick="jumpStep(${i})">${s.id} ${s.n}</div>`).join('')}</div><div class="mini" onclick="closureAskReset()">重置业务状态</div>`;};
 
   // 正常阶段与异常业务状态正交：暂停保留原阶段，恢复时不伪造审核或付款完成。
   function recruitOpen(x){return !x.recruitUntil||new Date(x.recruitUntil).getTime()>Date.now();}
@@ -12630,7 +12646,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
     if(t.st==='closed')t.report='结案说明-'+t.no+'.pdf';
   });
   const extraTasks=[['PH-2026-005','首钢影像 · 品牌预热资料','ent2','draft','crew'],['PH-2026-006','创作手记 · 山谷纪录传播','creator1','expired','valley'],['PH-2026-007','融媒共创 · 本地文化推广','media1','recruit','mountains'],['PH-2026-008','工业与城市 · 影像分发','ent2','running','studio']];
-  extraTasks.forEach(([no,drama,id,st,photo],i)=>{const owner=xhSubjects().find(s=>s.id===id);PREHEAT_TASKS.push({no,drama,ownerRole:owner.role,ownerId:id,owner:owner.name,order:'MTG-2026-01'+i,slices:120+i*40,index:'预热切片包-'+i+'.zip',showEnd:simulationDate(st==='expired'?-1:14).slice(0,10),rule:'按推广约定结算',photo,st,simulation:true,pubsData:['expired','running'].includes(st)?[{id:900+i,media:roleOf('media').org,plat:'视频号',slice:'剪辑-'+i+'.mp4',link:'https://v.xhspark.cn/'+no,plays:st==='expired'?null:87400,fetched:st==='expired'?'':simulationDate(-1).replace('T',' ')}]:[],logs:[{at:stamp(),by:'平台预置',text:'装载投放记录：'+pst[st][1]}]});});
+  extraTasks.forEach(([no,drama,id,st,photo],i)=>{const owner=xhSubjects().find(s=>s.id===id);PREHEAT_TASKS.push({no,drama,ownerRole:owner.role,ownerId:id,owner:owner.name,order:'MTG-2026-01'+i,slices:120+i*40,index:'预热切片包-'+i+'.zip',showEnd:simulationDate(st==='expired'?-1:14).slice(0,10),rule:'按推广约定结算',photo,st,simulation:true,pubsData:['expired','running'].includes(st)?[{id:900+i,media:roleOf('media').org,plat:'视频号',slice:'剪辑-'+i+'.mp4',link:'https://v.xhspark.cn/'+no,plays:st==='expired'?null:87400,fetched:st==='expired'?'':simulationDate(-1).replace('T',' ')}]:[],logs:[{at:stamp(),by:'系统',text:'投放状态：'+pst[st][1]}]});});
   const detailWithData=window.PG_trade_order_detail;
   window.PG_trade_order_detail=()=>{const x=current(),html=detailWithData();return html.replace('<div class="wf-grid">',photoFigure(x.photo||xhPhotoFor(x.title),x.title)+'<div class="wf-grid">');};window.PG_portal_project_detail=window.PG_trade_order_detail;window.PG_trade_deliver_detail=window.PG_trade_order_detail;
   const preheatDetailWithData=window.PG_preheat_detail;window.PG_preheat_detail=()=>photoFigure(phCurrent().photo||xhPhotoFor(phCurrent().drama),'投放业务配图')+preheatDetailWithData();
@@ -12655,6 +12671,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   const operator={id:'ops1',role:'ops'},reviewer={id:'gov1',role:'gov'};
   const taskOwned=t=>S.role===t.ownerRole&&t.ownerId===subjectId()&&xhDemandMode();
   MEDIA_ACCTS.push(
+    {subjectId:'creator1',plat:'视频号',acct:'陈默影像',fans:'3.2万',st:'on'},
     {subjectId:'media2',plat:'快手',acct:'镜头里的北京',fans:'21.5万',st:'on'},
     {subjectId:'media3',plat:'快手',acct:'清水视界',fans:'8.7万',st:'on'}
   );
@@ -12662,8 +12679,8 @@ body.auth-mode .auth-wrap .grid{width:100%}
   function completeState(){
     if(S.closedFlows)return S.closedFlows;
     const c=S.closedFlows={checks:{},events:[],invitations:[],showcases:[],rules:[],trials:[],registrations:[],profileLogs:[],contentLogs:[],channelLogs:[],selection:{},filters:{}};
-    directory.forEach(s=>c.checks[s.id]={id:s.id,name:s.name,status:'done',proof:'主体资料-'+s.id,history:[{at:stamp(),by:'平台预置',text:'资料已人工核对'}]});
-    RULE_LIB.forEach((r,i)=>c.rules.push({id:r.id,name:r.n,grade:r.g,versions:[{id:r.id+'-v1',version:r.ver||'v1.0',name:r.n,grade:r.g,items:clone(r.items),handle:r.handle,at:stamp(),by:'平台预置'}],draft:null}));
+    directory.forEach(s=>c.checks[s.id]={id:s.id,name:s.name,status:'done',proof:'主体资料-'+s.id,history:[{at:stamp(),by:'系统',text:'资料已人工核对'}]});
+    RULE_LIB.forEach((r,i)=>c.rules.push({id:r.id,name:r.n,grade:r.g,versions:[{id:r.id+'-v1',version:r.ver||'v1.0',name:r.n,grade:r.g,items:clone(r.items),handle:r.handle,at:stamp(),by:'系统'}],draft:null}));
     return c;
   }
   const recordLog=(arr,text)=>arr.push({at:stamp(),by:subjectName()+' / '+roleOf(S.role).n,text});
@@ -12676,8 +12693,8 @@ body.auth-mode .auth-wrap .grid{width:100%}
   const empty=text=>'<div class="empty"><h4>'+esc(text)+'</h4></div>';
   function downloadData(name,data,format='json'){const text=format==='json'?JSON.stringify(data,null,2):String(data),url=URL.createObjectURL(new Blob([text],{type:format==='json'?'application/json;charset=utf-8':'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
   const deniedData=()=>pageHead(modOf(S.mod),{n:'无权查看此业务资料',t:'按具体主体和对象关系限制读取，不仅限制按钮'})+card('数据范围','<p>当前主体不是该业务的相对方，也没有该资料的查看授权。</p>'+btn('返回业务列表',"go('portal','demand-hall')"));
-  function addPage(mid,id,n,r,t){if(!modOf(mid).pages.some(p=>p.id===id))modOf(mid).pages.push({id,n,r,lv:'P1',st:'会话内闭环',t,k:[t]});}
-  addPage('trade','invitations','投标邀请',OWNER,'发送、接收、响应和过期均留在当前会话');
+  function addPage(mid,id,n,r,t){if(!modOf(mid).pages.some(p=>p.id===id))modOf(mid).pages.push({id,n,r,lv:'P1',st:'—',t,k:[t]});}
+  addPage('trade','invitations','投标邀请',OWNER,'查看邀请及处理进度');
 
 
 
@@ -12700,39 +12717,39 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.PG_trade_bid=()=>{const x=current(),b=x.bids.find(b=>b.role===S.role&&b.subjectId===subjectId()),editable=live(x)&&recruitOpen(x)&&[1,2].includes(x.stage)&&xhSupplyMode()&&x.ownerId!==subjectId();return title(x,editable?'投标报价':'历史投标详情')+card('投标记录',b?kvRows([['状态',({active:'在招中',won:'已中标',lost:'未中标',withdrawn:'已撤回',cancelled:'已取消'})[b.status]],['历史报价',money(b.price)],['承诺工期',b.days+' 天'],['历史方案',esc(b.plan)]]):'<p>尚未提交投标。</p>')+(editable?card(b?'修改或重新提交':'填写投标',form(field('wfBidPrice','报价（元）*',b?.price||'','number')+field('wfBidDays','工期（天）*',b?.days||'','number')+inputArea('wfBidPlan','方案 *',b?.plan||''))+'<div class="wf-actions">'+btn(b?'修改并重提':'提交投标','wfBid()',true)+(b?.status==='active'?btn('撤回投标','wfWithdraw()'):'')+'</div>'):card('只读归档','<p>本阶段不可修改报价；历史方案不会被空白新表单替代。</p>'));};
   function refreshInvitation(i){const x=orders().find(x=>x.no===i.orderNo);if(!x)return i;if(['pending','accepted'].includes(i.status)){if(!live(x)||![1,2].includes(x.stage))i.status='closed';else if(!recruitOpen(x))i.status='expired';}return i;}
   const inviteLabels={pending:'待响应',accepted:'已接受，待投标',declined:'已婉拒',withdrawn:'发送方已撤回',expired:'招募已截止',closed:'商单已结束招募',bid:'已参与投标'};
-  window.talInvite=id=>{const t=TEAMS.find(t=>t.id===id),target=teamSubjects.find(t=>t.teamId===id);if(!t||!target||!xhCanIssue())return deny('请以需求方身份选择合作主体');if(target.id===subjectId())return deny('不能邀请本主体给自己的商单投标');if(!kycOK())return layer4('kyc');const list=orders().filter(x=>canOwner(x)&&live(x)&&[1,2].includes(x.stage)&&recruitOpen(x));completeState().inviteTarget=id;confirmDialog({title:'邀请 '+t.n+' 投标',sub:'会话内邀请，接收方可在投标邀请和消息中心响应',layout:'center',closeButton:true,body:list.length?form(selectField('talInviteOrder','关联本主体商单 *',list.map(x=>[x.no,x.title])))+'<p class="wf-hint">只登记并传递平台内消息，不发送短信或站外通知。</p>':'<p>暂无可邀请的招募商单，请先发布需求。</p>',acts:[{n:'取消',f:'closeModal()'},...(list.length?[{n:'发送平台内邀请',f:`talInviteSave('${id}')`,primary:true}]:[{n:'发布商单',f:'closeModal();wfNew()',primary:true}])]});};
-  window.talInviteSave=id=>{const c=completeState(),target=teamSubjects.find(t=>t.teamId===id),x=orders().find(x=>x.no===value('talInviteOrder'));if(!target||!x||!canOwner(x)||!live(x)||![1,2].includes(x.stage)||!recruitOpen(x)||target.id===subjectId())return deny('当前主体或商单状态不能邀请');if(c.invitations.some(i=>i.orderNo===x.no&&i.toId===target.id&&['pending','accepted','bid'].includes(refreshInvitation(i).status)))return deny('已有有效邀请，请勿重复发送');const i={id:'INV-'+Date.now(),orderNo:x.no,title:x.title,fromId:subjectId(),fromRole:S.role,toId:target.id,toRole:target.role,targetTeam:id,status:'pending',at:stamp(),history:[]};recordLog(i.history,'发送会话内投标邀请');c.invitations.push(i);x.invites??=[];x.invites.push({id:i.id,target:id,name:target.name,at:i.at});log(x,'向 '+target.name+' 发送会话内投标邀请 '+i.id);notify('invite','收到投标邀请',x.title,[actorRecipient(i.toId,i.toRole)],{type:'invite',id:i.id});closeModal();render();toast('已发送平台内邀请，对方可查看并响应；未发送站外通知');};
+  window.talInvite=id=>{const t=TEAMS.find(t=>t.id===id),target=teamSubjects.find(t=>t.teamId===id);if(!t||!target||!xhCanIssue())return deny('请以需求方身份选择合作主体');if(target.id===subjectId())return deny('不能邀请本主体给自己的商单投标');if(!kycOK())return layer4('kyc');const list=orders().filter(x=>canOwner(x)&&live(x)&&[1,2].includes(x.stage)&&recruitOpen(x));completeState().inviteTarget=id;confirmDialog({title:'邀请 '+t.n+' 投标',sub:'接收方可在投标邀请和消息中心响应',layout:'center',closeButton:true,body:list.length?form(selectField('talInviteOrder','关联本主体商单 *',list.map(x=>[x.no,x.title])))+'<p class="wf-hint">只登记并传递平台内消息，不发送短信或站外通知。</p>':'<p>暂无可邀请的招募商单，请先发布需求。</p>',acts:[{n:'取消',f:'closeModal()'},...(list.length?[{n:'发送平台内邀请',f:`talInviteSave('${id}')`,primary:true}]:[{n:'发布商单',f:'closeModal();wfNew()',primary:true}])]});};
+  window.talInviteSave=id=>{const c=completeState(),target=teamSubjects.find(t=>t.teamId===id),x=orders().find(x=>x.no===value('talInviteOrder'));if(!target||!x||!canOwner(x)||!live(x)||![1,2].includes(x.stage)||!recruitOpen(x)||target.id===subjectId())return deny('当前主体或商单状态不能邀请');if(c.invitations.some(i=>i.orderNo===x.no&&i.toId===target.id&&['pending','accepted','bid'].includes(refreshInvitation(i).status)))return deny('已有有效邀请，请勿重复发送');const i={id:'INV-'+Date.now(),orderNo:x.no,title:x.title,fromId:subjectId(),fromRole:S.role,toId:target.id,toRole:target.role,targetTeam:id,status:'pending',at:stamp(),history:[]};recordLog(i.history,'发送投标邀请');c.invitations.push(i);x.invites??=[];x.invites.push({id:i.id,target:id,name:target.name,at:i.at});log(x,'向 '+target.name+' 发送投标邀请 '+i.id);notify('invite','收到投标邀请',x.title,[actorRecipient(i.toId,i.toRole)],{type:'invite',id:i.id});closeModal();render();toast('已发送平台内邀请，对方可查看并响应；未发送站外通知');};
   window.chInvite=()=>S.role==='visitor'?go('account','login'):talInvite(S.chId);
   window.PG_trade_invitations=()=>{const c=completeState(),tab=c.filters['invite:'+actorKey()]||'received',list=c.invitations.map(refreshInvitation).filter(i=>tab==='sent'?i.fromId===subjectId()&&i.fromRole===S.role:i.toId===subjectId()&&i.toRole===S.role);return pageHead(trade,pageOf('trade','invitations'))+banner+`<div class="tabs">${[['received','收到的邀请'],['sent','发出的邀请']].map(([k,n])=>`<button type="button" class="tab ${tab===k?'on':''}" onclick="closureInviteTab('${k}')">${n}</button>`).join('')}</div>`+(list.map(i=>card(esc(i.title),`<span class="chip b">${inviteLabels[i.status]}</span><p>${esc(subjectLabel(i.fromId))} → ${esc(subjectLabel(i.toId))}</p><p class="wf-hint">${esc(i.id)} · ${esc(i.at)}</p><div class="wf-actions">${tab==='received'&&i.status==='pending'?btn('接受邀请',`closureInviteRespond('${i.id}','accepted')`,true)+btn('婉拒邀请',`closureInviteRespond('${i.id}','declined')`):''}${tab==='received'&&['accepted','bid'].includes(i.status)?btn('查看 / 参与投标',`closureInviteBid('${i.id}')`,true):''}${tab==='sent'&&['pending','accepted'].includes(i.status)?btn('撤回邀请',`closureInviteRespond('${i.id}','withdrawn')`):''}</div><div class="wf-log">${i.history.map(h=>`<p>${esc(h.at)} · ${esc(h.text)}</p>`).join('')}</div>`)).join('')||empty('暂无本主体的邀请'));};
   window.closureInviteTab=tab=>{completeState().filters['invite:'+actorKey()]=tab;render();};
   window.closureInviteRespond=(id,state)=>{const i=completeState().invitations.find(i=>i.id===id);if(!i)return;refreshInvitation(i);const receiving=i.toId===subjectId()&&i.toRole===S.role,sending=i.fromId===subjectId()&&i.fromRole===S.role;if(!(receiving&&i.status==='pending'&&['accepted','declined'].includes(state)||sending&&['pending','accepted'].includes(i.status)&&state==='withdrawn'))return deny('当前主体或邀请状态不能处理');i.status=state;recordLog(i.history,inviteLabels[state]);notify('invite','投标邀请状态更新',i.title+'：'+inviteLabels[state],[actorRecipient(receiving?i.fromId:i.toId,receiving?i.fromRole:i.toRole)],{type:'invite',id});render();};
   window.closureInviteBid=id=>{const i=completeState().invitations.find(i=>i.id===id);if(!i||i.toId!==subjectId()||i.toRole!==S.role||!['accepted','bid'].includes(refreshInvitation(i).status))return deny('请先接受有效邀请');wfSelect(i.orderNo,'bid');};
-  window.PG_messages_messages=()=>{const c=completeState(),filter=c.filters['messages:'+actorKey()]||'all',list=myEvents().filter(e=>filter==='all'||e.kind===filter),unread=myEvents().filter(e=>!e.readBy.includes(actorKey())).length;return pageHead(modOf('messages'),{n:'消息通知中心',t:'统一接收制作、邀请、审核、渠道、展示、活动和试用的会话内事件'},btn('全部标记已读','closureReadAll()')+btn('下载本主体消息','closureExportMessages()'))+banner+card('筛选',`<span class="chip b">未读 ${unread}</span><select class="inp u-mt12" aria-label="消息分类" onchange="closureMessageFilter(this.value)">${optionList([['all','全部消息'],['order','制作业务'],['invite','投标邀请'],['review','内容审核'],['channel','渠道核验'],['showcase','作品展示'],['trial','工具试用'],['activity','活动报名'],['subject','主体资料']],filter)}</select>`)+(list.map(e=>card((e.readBy.includes(actorKey())?'':'未读 · ')+esc(e.title),`<p>${esc(e.body)}</p><p class="wf-hint">${esc(e.at)}</p>${btn('查看并标记已读',`closureOpenMessage('${e.id}')`)} `)).join('')||empty('当前分类暂无消息'));};
+  window.PG_messages_messages=()=>{const c=completeState(),filter=c.filters['messages:'+actorKey()]||'all',list=myEvents().filter(e=>filter==='all'||e.kind===filter),unread=myEvents().filter(e=>!e.readBy.includes(actorKey())).length;return pageHead(modOf('messages'),{n:'消息通知中心',t:'统一接收制作、邀请、审核、渠道、展示、活动和试用的消息'},btn('全部标记已读','closureReadAll()')+btn('下载本主体消息','closureExportMessages()'))+banner+card('筛选',`<span class="chip b">未读 ${unread}</span><select class="inp u-mt12" aria-label="消息分类" onchange="closureMessageFilter(this.value)">${optionList([['all','全部消息'],['order','制作业务'],['invite','投标邀请'],['review','内容审核'],['channel','渠道核验'],['showcase','作品展示'],['trial','工具试用'],['activity','活动报名']],filter)}</select>`)+(list.map(e=>card((e.readBy.includes(actorKey())?'':'未读 · ')+esc(e.title),`<p>${esc(e.body)}</p><p class="wf-hint">${esc(e.at)}</p>${btn('查看并标记已读',`closureOpenMessage('${e.id}')`)} `)).join('')||empty('当前分类暂无消息'));};
   window.closureMessageFilter=k=>{completeState().filters['messages:'+actorKey()]=k;render();};
   window.closureReadAll=()=>{myEvents().forEach(e=>{if(!e.readBy.includes(actorKey()))e.readBy.push(actorKey());});render();};
   window.closureOpenMessage=id=>{const e=myEvents().find(e=>e.id===id);if(!e)return deny('无权读取此消息');if(!e.readBy.includes(actorKey()))e.readBy.push(actorKey());const t=e.target;if(!t)return render();if(t.type==='invite'){completeState().filters['invite:'+actorKey()]=e.recipients.some(r=>r.id===subjectId()&&r.role===S.role)&&completeState().invitations.find(i=>i.id===t.id)?.toId===subjectId()?'received':'sent';go('trade','invitations');}else if(t.type==='order'){const x=orders().find(x=>x.no===t.id);if(x)wfSelect(x.no,canRead(x)?'order-detail':'bid');}else if(t.type==='review'){wfAuditOpen(t.id);}else if(t.type==='rules')go('audit','audit-rules');else if(t.type==='external-video'){if(S.role==='ops'){closureReviewTab('pending');go('ops','ops-audit');}else go('preheat','create');}else if(t.type==='task')phGo(t.id,'detail');else if(t.type==='film')go('preheat','licenses');else if(t.type==='channel')go(S.role==='ops'?'ops':'preheat',S.role==='ops'?'channel-reviews':'channels');else if(t.type==='subject')go(S.role==='ops'?'ops':'account',S.role==='ops'?'subject-checks':'kyc');else if(t.type==='showcase'){if(S.role==='ops'&&completeState().showcases.some(r=>r.id===t.id&&r.status==='pending'))closureShowcaseOpen(t.id);else go(S.role==='ops'?'ops':'account',S.role==='ops'?'ops-audit':'requests');}else if(t.type==='trial'||t.type==='activity'){if(S.role==='ops')opsPanelGo('ops-content',t.type);else go('brand',t.type==='trial'?'tools':'events');}else go(S.role==='ops'?'ops':'account','requests');};
   function exportableEvents(){return myEvents().map(e=>({...e,read:e.readBy.includes(actorKey())}));}
   window.closureExportMessages=()=>downloadData('消息记录.json',exportableEvents());
-  function channels(){MEDIA_ACCTS.forEach((a,i)=>{a.id??='CH-SEED-'+i;a.subjectId??='media1';a.home??='https://www.xhspark.cn/channel/'+a.id;a.logs??=[{at:stamp(),by:'平台预置',text:'渠道账号资料'}];});return MEDIA_ACCTS;}
+  function channels(){MEDIA_ACCTS.forEach((a,i)=>{a.id??='CH-SEED-'+i;a.subjectId??='media1';a.home??='https://www.xhspark.cn/channel/'+a.id;a.logs??=[{at:stamp(),by:'系统',text:'渠道账号资料'}];});return MEDIA_ACCTS;}
   const channelStatus={on:'已人工核验',review:'待运营核验',rejected:'已驳回',unbound:'已解绑'};
   window.PG_preheat_channels=()=>pageHead(preheat,pageOf('preheat','channels'),btn('绑定新账号','chBindOpen()',true))+banner+channels().filter(a=>a.subjectId===subjectId()).map(a=>card(esc(a.plat+' · '+a.acct),kvRows([['账号编号',esc(a.id)],['状态',channelStatus[a.st]],['主页索引',esc(a.home)],['粉丝量级',esc(a.fans)],['核验说明',esc(a.reviewNote||'人工核验记录')]])+'<div class="wf-actions">'+(['on','rejected'].includes(a.st)?btn(a.st==='on'?'修改资料并重新核验':'补充后重提',`closureChannelEdit('${a.id}')`):'')+(a.st!=='unbound'?btn(a.st==='review'?'撤回 / 解绑':'解绑',`closureChannelUnbind('${a.id}')`):'')+'</div>')).join('');
   window.chBindOpen=()=>closureChannelEdit('');
-  window.closureChannelEdit=id=>{const a=id?channels().find(a=>a.id===id):{};if(S.role!=='media'||!a||id&&(a.subjectId!==subjectId()||!['on','rejected'].includes(a.st)))return deny('当前主体或账号状态不可修改');completeState().channelEdit=id;confirmDialog({title:id?'修改渠道资料并重核':'申请绑定渠道账号',sub:'仅人工核对资料，不执行外部授权',layout:'center',closeButton:true,body:form(selectField('chPlat','平台',[['抖音','抖音'],['快手','快手'],['小红书','小红书'],['视频号','视频号']],a.plat||'抖音')+field('chName','账号名称 *',a.acct||'')+field('chLink','主页链接 *',a.home||'')+field('chFans','粉丝量级 *',a.fans||'')+field('chProof','归属证明索引 *',a.proof||'')),acts:[{n:'取消',f:'closeModal()'},{n:'提交人工核验',f:'chBindSubmit()',primary:true}]});};
-  window.chBindSubmit=()=>{if(S.role!=='media')return deny('仅融媒体可维护名下渠道账号');const c=completeState(),a=c.channelEdit?channels().find(a=>a.id===c.channelEdit):null;if(a&&(a.subjectId!==subjectId()||!['on','rejected'].includes(a.st)))return deny('当前状态不可重提');const acct=value('chName'),home=value('chLink'),fans=value('chFans'),proof=value('chProof'),plat=value('chPlat');if(!acct||!/^https?:\/\/\S+$/i.test(home)||!fans||!proof)return deny('请填写账号、有效主页链接、粉丝量级及归属证明');if(channels().some(x=>x.id!==a?.id&&x.subjectId===subjectId()&&x.st!=='unbound'&&x.plat===plat&&x.acct===acct))return deny('同平台的同名账号已登记');const row=a||{id:'CH-'+Date.now(),subjectId:subjectId(),logs:[],pubs:0,plays:'0'};Object.assign(row,{acct,home,fans,proof,plat,st:'review',stTx:'待人工核验',bound:stamp().slice(0,10),heat:'待评估'});recordLog(row.logs,'提交账号资料核验；核验前不可用于新发布');if(!a)MEDIA_ACCTS.push(row);notify('channel','渠道账号待核验',plat+' · '+acct,[operator],{type:'channel',id:row.id});closeModal();render();};
+  window.closureChannelEdit=id=>{const a=id?channels().find(a=>a.id===id):{};if(!PH_TAKER.includes(S.role)||!a||id&&(a.subjectId!==subjectId()||!['on','rejected'].includes(a.st)))return deny('当前主体或账号状态不可修改');completeState().channelEdit=id;confirmDialog({title:id?'修改渠道资料并重核':'申请绑定渠道账号',sub:'仅人工核对资料，不执行外部授权',layout:'center',closeButton:true,body:form(selectField('chPlat','平台',[['抖音','抖音'],['快手','快手'],['小红书','小红书'],['视频号','视频号']],a.plat||'抖音')+field('chName','账号名称 *',a.acct||'')+field('chLink','主页链接 *',a.home||'')+field('chFans','粉丝量级 *',a.fans||'')+field('chProof','归属证明索引 *',a.proof||'')),acts:[{n:'取消',f:'closeModal()'},{n:'提交人工核验',f:'chBindSubmit()',primary:true}]});};
+  window.chBindSubmit=()=>{if(!PH_TAKER.includes(S.role))return deny('仅发布方可维护名下渠道账号');const c=completeState(),a=c.channelEdit?channels().find(a=>a.id===c.channelEdit):null;if(a&&(a.subjectId!==subjectId()||!['on','rejected'].includes(a.st)))return deny('当前状态不可重提');const acct=value('chName'),home=value('chLink'),fans=value('chFans'),proof=value('chProof'),plat=value('chPlat');if(!acct||!/^https?:\/\/\S+$/i.test(home)||!fans||!proof)return deny('请填写账号、有效主页链接、粉丝量级及归属证明');if(channels().some(x=>x.id!==a?.id&&x.subjectId===subjectId()&&x.st!=='unbound'&&x.plat===plat&&x.acct===acct))return deny('同平台的同名账号已登记');const row=a||{id:'CH-'+Date.now(),subjectId:subjectId(),logs:[],pubs:0,plays:'0'};Object.assign(row,{acct,home,fans,proof,plat,st:'review',stTx:'待人工核验',bound:stamp().slice(0,10),heat:'待评估'});recordLog(row.logs,'提交账号资料核验；核验前不可用于新发布');if(!a)MEDIA_ACCTS.push(row);notify('channel','渠道账号待核验',plat+' · '+acct,[operator],{type:'channel',id:row.id});closeModal();render();};
   const opsChannelReviews=()=>channels().map(a=>card(esc(a.plat+' · '+a.acct),kvRows([['归属主体',esc(subjectLabel(a.subjectId))],['状态',channelStatus[a.st]],['主页链接',esc(a.home)],['归属证明',esc(a.proof||'平台归属证明')]])+(a.st==='review'?form(inputArea('chReview-'+a.id,'人工核验说明 *'))+'<div class="wf-actions">'+btn('核验通过',`closureChannelDecision('${a.id}',true)`,true)+btn('驳回补充',`closureChannelDecision('${a.id}',false)` )+'</div>':'')+'<div class="wf-log">'+a.logs.map(h=>`<p>${esc(h.at)} · ${esc(h.text)}</p>`).join('')+'</div>')).join('');
-  window.closureChannelDecision=(id,pass)=>{const a=channels().find(a=>a.id===id);if(S.role!=='ops'||!a||a.st!=='review')return deny('仅运营可处理待核验账号');const note=value('chReview-'+id);if(!note)return deny('请填写核验说明');a.st=pass?'on':'rejected';a.reviewNote=note;a.stTx=channelStatus[a.st];recordLog(a.logs,(pass?'核验通过：':'驳回：')+note);notify('channel','渠道账号核验结果',a.acct+'：'+channelStatus[a.st],[actorRecipient(a.subjectId,'media')],{type:'channel',id});render();};
-  window.closureChannelUnbind=id=>{const a=channels().find(a=>a.id===id);if(S.role!=='media'||!a||a.subjectId!==subjectId()||a.st==='unbound')return deny('不能处理其他主体账号');confirmDialog({title:'确认解绑此账号',sub:a.plat+' · '+a.acct,body:'<p>按唯一账号编号解绑，不会删除同平台其他账号；历史发布记录保留。</p>',acts:[{n:'取消',f:'closeModal()'},{n:'确认解绑',f:`chUnbindDo('${id}')`,primary:true}]});};
-  window.chUnbindDo=id=>{const a=channels().find(a=>a.id===id);if(S.role!=='media'||!a||a.subjectId!==subjectId()||a.st==='unbound')return deny('无权解绑该账号');a.st='unbound';recordLog(a.logs,'账号已解绑，历史发布记录保留');closeModal();render();};
+  window.closureChannelDecision=(id,pass)=>{const a=channels().find(a=>a.id===id);if(S.role!=='ops'||!a||a.st!=='review')return deny('仅运营可处理待核验账号');const note=value('chReview-'+id);if(!note)return deny('请填写核验说明');a.st=pass?'on':'rejected';a.reviewNote=note;a.stTx=channelStatus[a.st];recordLog(a.logs,(pass?'核验通过：':'驳回：')+note);notify('channel','渠道账号核验结果',a.acct+'：'+channelStatus[a.st],[actorRecipient(a.subjectId,directory.find(s=>s.id===a.subjectId)?.role)],{type:'channel',id});render();};
+  window.closureChannelUnbind=id=>{const a=channels().find(a=>a.id===id);if(!PH_TAKER.includes(S.role)||!a||a.subjectId!==subjectId()||a.st==='unbound')return deny('不能处理其他主体账号');confirmDialog({title:'确认解绑此账号',sub:a.plat+' · '+a.acct,body:'<p>按唯一账号编号解绑，不会删除同平台其他账号；历史发布记录保留。</p>',acts:[{n:'取消',f:'closeModal()'},{n:'确认解绑',f:`chUnbindDo('${id}')`,primary:true}]});};
+  window.chUnbindDo=id=>{const a=channels().find(a=>a.id===id);if(!PH_TAKER.includes(S.role)||!a||a.subjectId!==subjectId()||a.st==='unbound')return deny('无权解绑该账号');a.st='unbound';recordLog(a.logs,'账号已解绑，历史发布记录保留');closeModal();render();};
   const filmLibrary=[{id:'LIB-001',title:'胡同里 · 已授权预告版',ownerId:'ent1'},{id:'LIB-002',title:'京西文旅 · 历史宣传版',ownerId:'gov1'},{id:'LIB-003',title:'工业影像 · 企业授权版',ownerId:'ent2'},{id:'LIB-004',title:'山谷纪录 · 创作者授权版',ownerId:'creator1'},{id:'LIB-005',title:'融媒文化 · 自有成片',ownerId:'media1'}];
   function allFilmAssets(){return [...filmLibrary.map(f=>({...f,versionId:'LIB-V1'})),...orders().filter(x=>x.audit===5&&live(x)).map(x=>({id:x.no,title:x.title,ownerId:x.ownerId,versionId:x.auditHistory?.at(-1)?.versionId||x.versions.at(-1)?.id}))];}
   function filmsFor(id=subjectId()){const grants=completeState().filmLicenses||[];const external=S.extVideos.filter(v=>v.st==='passed'&&v.ownerId===id).map(v=>({id:v.id,title:v.title}));return [...external,...allFilmAssets().filter(f=>f.ownerId===id||grants.some(g=>g.assetId===f.id&&g.versionId===f.versionId&&g.toId===id&&g.status==='active'))];}
   function taskLive(t){return !t.lifecycle||t.lifecycle==='active';}
-  phVisible=t=>S.role==='ops'||taskOwned(t)||S.role==='media'&&(t.pubsData.some(p=>p.publisherId===subjectId()||p.media===subjectName())||(t.assignments||[]).some(a=>a.publisherId===subjectId()));
+  phVisible=t=>S.role==='ops'||taskOwned(t)||PH_TAKER.includes(S.role)&&(t.pubsData.some(p=>p.publisherId===subjectId()||p.media===subjectName())||(t.assignments||[]).some(a=>a.publisherId===subjectId()));
   phOwner=t=>S.role==='ops'||taskOwned(t);
   function taskDateValid(t){return !!t.showEnd&&new Date(t.showEnd+'T23:59:59').getTime()>=Date.now();}
   function providerPool(){
     return S.mediaQuotes.flatMap(q=>{
-      const provider=directory.find(s=>s.role==='media'&&s.name===q.media);
+      const provider=directory.find(s=>PH_TAKER.includes(s.role)&&s.name===q.media);
       if(!provider)return [];
       const account=channels().find(a=>a.subjectId===provider.id&&a.st==='on'&&q.acct.startsWith(a.plat+' · '+a.acct+'（'));
       return account?[{...q,providerId:provider.id,accountId:account.id}]:[];
@@ -12763,7 +12780,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   }
   function canReadExternalVideo(v){
     if(S.role==='ops'||(v.ownerRole===S.role&&v.ownerId===subjectId()))return true;
-    return S.role==='media'&&v.st==='passed'&&PREHEAT_TASKS.some(t=>
+    return PH_TAKER.includes(S.role)&&v.st==='passed'&&PREHEAT_TASKS.some(t=>
       t.order===v.id&&t.ownerId===v.ownerId&&taskLive(t)&&
       (t.assignments||[]).some(a=>a.publisherId===subjectId()&&['accepted','published'].includes(a.status)));
   }
@@ -12864,7 +12881,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
           quote:clone(quote),status:'accepted',at:stamp()};
         Object.assign(t,d,{quoteIds:[quote.id],st:'recruit',assignments:[a]});
         log(t,`指派 ${quote.media}，报价 ¥${quote.price} ${quote.unit}`);
-        notify('order','收到指派的投放任务',t.drama,[actorRecipient(a.publisherId,'media')],{type:'task',id:t.no});
+        notify('order','收到指派的投放任务',t.drama,[actorRecipient(a.publisherId,directory.find(s=>s.id===a.publisherId)?.role)],{type:'task',id:t.no});
         return t;
       });
       PREHEAT_TASKS.unshift(...created.filter(t=>t!==old));
@@ -12883,7 +12900,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
     return (t.assignments||[]).find(a=>a.publisherId===subjectId()&&a.status==='accepted');
   }
   function mayPublish(t){
-    return S.role==='media'&&taskLive(t)&&['recruit','running'].includes(t.st)&&taskDateValid(t)
+    return PH_TAKER.includes(S.role)&&taskLive(t)&&['recruit','running'].includes(t.st)&&taskDateValid(t)
       &&filmsFor(t.ownerId).some(f=>f.id===t.order)&&!!pendingAssignment(t);
   }
   window.PG_preheat_publish=()=>{
@@ -12926,7 +12943,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
       const assignments=(t.assignments||[]).filter(a=>['accepted','published'].includes(a.status));
       const parties=new Map(assignments.map(a=>[a.publisherId,a.quote]));
       t.pubsData.forEach(p=>{
-        const named=[...subjects.values()].find(s=>s.role==='media'&&s.name===p.media);
+        const named=[...subjects.values()].find(s=>PH_TAKER.includes(s.role)&&s.name===p.media);
         const publisherId=named?.id||(!t.simulation?p.publisherId:'');
         if(publisherId&&!parties.has(publisherId))parties.set(publisherId,null);
       });
@@ -12955,7 +12972,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
     if(!note)return deny('请填写取消原因');
     t.lifecycle='cancelled';
     (t.assignments||[]).filter(a=>a.status==='accepted').forEach(a=>{
-      a.status='cancelled';notify('order','投放任务已取消',t.drama,[actorRecipient(a.publisherId,'media')],{type:'task',id:t.no});
+      a.status='cancelled';notify('order','投放任务已取消',t.drama,[actorRecipient(a.publisherId,directory.find(s=>s.id===a.publisherId)?.role)],{type:'task',id:t.no});
     });
     log(t,'取消投放任务：'+note);render();
   };
@@ -12981,7 +12998,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.PG_preheat_settle=()=>taskSettle()+card('投放资料导出',btn('下载本单投放报告','closureExportTask()',true));
   window.PG_preheat_hall=()=>{
     const actions=(xhCanIssue()?btn('登记投放任务','phNewRecord()',true):'')
-      +(S.role==='media'?btn('发布报价设置',"go('preheat','quotes')"):'');
+      +(PH_TAKER.includes(S.role)?btn('发布报价设置',"go('preheat','quotes')"):'');
     return pageHead(preheat,pageOf('preheat','hall'),actions)
       +card('投放任务',PREHEAT_TASKS.filter(phVisible).map(t=>{
         const q=t.assignments?.[0]?.quote;
@@ -13008,7 +13025,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.closureWordEdit=()=>{if(S.role!=='ops')return deny('仅运营可维护提示词分类');const c=completeState();confirmDialog({title:'维护词库提示分类',sub:'仅维护提示分类与命中规则',layout:'center',body:form(inputArea('wordCategories','提示分类（每行一类）*',(c.wordCategories||SENSITIVE_WORDS.map(w=>w.g)).join('\n'),6)),acts:[{n:'取消',f:'closeModal()'},{n:'保存分类',f:'closureWordSave()',primary:true}]});};
   window.closureWordSave=()=>{if(S.role!=='ops')return;const rows=value('wordCategories').split('\n').map(x=>x.trim()).filter(Boolean);if(!rows.length)return deny('请填写至少一个分类');const c=completeState();c.wordCategories=rows;c.wordHistory??=[];recordLog(c.wordHistory,'更新提示分类：'+rows.join('、'));closeModal();render();};
   window.closureExportWordLog=()=>downloadData('词库分类维护记录.json',{categories:completeState().wordCategories||SENSITIVE_WORDS.map(w=>w.g),history:completeState().wordHistory||[],notice:'分类维护记录'});
-  window.PG_audit_audit_rules=()=>pageHead(audit,{n:'审核标准与版本',t:'规则草稿、人工复核、发布与历史版本均在当前会话留痕'},S.role==='ops'?btn('新建规则',"closureRuleEdit('')",true):'')+banner+completeState().rules.map(r=>{const v=r.versions.at(-1);return card(esc(r.name||r.draft?.name),`<span class="chip b">${r.grade||r.draft?.grade} 类</span> <span class="chip gray">${v?esc(v.version)+' 生效中':'尚未发布'}</span>${r.draft?` <span class="chip a">${r.draft.status==='review'?'复核中':'有草稿'}</span>`:''}<ul>${(v?.items||r.draft?.items||[]).map(i=>'<li>'+esc(i)+'</li>').join('')}</ul><p>${esc(v?.handle||r.draft?.handle||'')}</p><div class="wf-actions">${btn('版本历史',`closureRuleHistory('${r.id}')`)}${S.role==='ops'?(!r.draft||r.draft.status==='draft'?btn('编辑草稿',`closureRuleEdit('${r.id}')`):'')+(r.draft?.status==='draft'?btn('提交复核',`closureRuleSubmit('${r.id}')`,true):'')+(r.draft?.status==='review'?btn('人工复核并发布',`closureRulePublish('${r.id}')`,true)+btn('退回草稿',`closureRuleReturn('${r.id}')`):''):''}</div>`)}).join('')+card('词库分类与记录','<p>'+esc((completeState().wordCategories||SENSITIVE_WORDS.map(w=>w.g)).join(' / '))+'</p><div class="wf-actions">'+(S.role==='ops'?btn('维护词条分类','closureWordEdit()'):'')+btn('下载分类维护日志','closureExportWordLog()')+btn('导出全部规则','closureExportRules()')+'</div>');
+  window.PG_audit_audit_rules=()=>pageHead(audit,{n:'审核标准与版本',t:'规则草稿、人工复核、发布与历史版本均保留记录'},S.role==='ops'?btn('新建规则',"closureRuleEdit('')",true):'')+banner+completeState().rules.map(r=>{const v=r.versions.at(-1);return card(esc(r.name||r.draft?.name),`<span class="chip b">${r.grade||r.draft?.grade} 类</span> <span class="chip gray">${v?esc(v.version)+' 生效中':'尚未发布'}</span>${r.draft?` <span class="chip a">${r.draft.status==='review'?'复核中':'有草稿'}</span>`:''}<ul>${(v?.items||r.draft?.items||[]).map(i=>'<li>'+esc(i)+'</li>').join('')}</ul><p>${esc(v?.handle||r.draft?.handle||'')}</p><div class="wf-actions">${btn('版本历史',`closureRuleHistory('${r.id}')`)}${S.role==='ops'?(!r.draft||r.draft.status==='draft'?btn('编辑草稿',`closureRuleEdit('${r.id}')`):'')+(r.draft?.status==='draft'?btn('提交复核',`closureRuleSubmit('${r.id}')`,true):'')+(r.draft?.status==='review'?btn('人工复核并发布',`closureRulePublish('${r.id}')`,true)+btn('退回草稿',`closureRuleReturn('${r.id}')`):''):''}</div>`)}).join('')+card('词库分类与记录','<p>'+esc((completeState().wordCategories||SENSITIVE_WORDS.map(w=>w.g)).join(' / '))+'</p><div class="wf-actions">'+(S.role==='ops'?btn('维护词条分类','closureWordEdit()'):'')+btn('下载分类维护日志','closureExportWordLog()')+btn('导出全部规则','closureExportRules()')+'</div>');
   function normalizeReview(x){const first=!x.reviewInitialized;x.reviewInitialized=true;x.versions.forEach((v,i)=>v.id??=x.no+'-V'+(i+1));x.auditHistory??=[];x.acceptanceHistory??=[];const last=x.versions.at(-1);if(!last)return;if(!x.reviewSubmission&&(x.stage===10||x.simulation&&pendingReview(x)))x.reviewSubmission={id:'REV-2026-'+x.no,versionId:last.id,submittedAt:stamp(),rules:activeRuleSnapshot()};if(first&&x.simulation&&x.audit===5&&!x.auditHistory.length){x.auditHistory.push({id:'REVIEW-2026-'+x.no,versionId:last.id,file:last.file,rules:activeRuleSnapshot(),reviewer:x.owner+' / 发单方自审',at:stamp(),pass:true,note:'发单方自审通过，流程终结'});last.reviewStatus='passed';}}
   const deliverClosedBase=window.wfDeliver;
   window.wfDeliver=()=>{const x=current(),n=x.versions.length;deliverClosedBase();if(x.versions.length>n){normalizeReview(x);notify('order','新增交付版本',x.title+' / '+x.versions.at(-1).kind,[ownerRecipient(x)],{type:'order',id:x.no});}};
@@ -13138,7 +13155,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.closureContentSave=publish=>{if(S.role!=='ops')return deny('无权维护');const c=completeState(),{kind,id}=c.contentEdit||{},arr=contentArray(kind);if(!['banner','notice'].includes(kind))return deny('内容类型无效');let item=arr.find(x=>x.id===id);const title=value('contentTitle'),body=value('contentBody'),photo=value('contentPhoto');if(!title||!body||!DEMO_PHOTOS[photo])return deny('请填写标题、正文及有效摄影配图');const d={t:title,body,photo,sub:body,pt:value('contentCategory')||'通知',to:value('contentTarget').split('/')};if(kind==='banner'&&!['portal/home','portal/demand-hall','brand/column','brand/tools','brand/events'].includes(d.to.join('/')))return deny('请选择有效站内目标');if(!item){item={id:'CMS-'+Date.now(),st:'draft',hits:'0',pos:arr.length+1};arr.push(item);}if(publish){Object.assign(item,d,{st:'on',at:stamp().slice(0,10),own:'平台运营',draft:null});}else item.draft=clone(d);recordLog(c.contentLogs,(publish?'发布':'保存草稿')+' '+kind+' / '+title);closeModal();render();};
   window.ctToggle=(kind,id)=>{if(S.role!=='ops'||!['banner','notice'].includes(kind))return deny('仅运营可上下架门户内容');const x=contentArray(kind).find(x=>x.id===id);if(!x)return;if(x.st==='draft')return closureContentEdit(kind,id);x.st=x.st==='on'?'off':'on';recordLog(completeState().contentLogs,x.t+'：'+(x.st==='on'?'上架':'下架'));render();};
   window.ctMove=(id,d)=>{if(S.role!=='ops')return deny('仅运营可调整顺序');const i=BANNERS.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=BANNERS.length)return;[BANNERS[i],BANNERS[j]]=[BANNERS[j],BANNERS[i]];BANNERS.forEach((x,i)=>x.pos=i+1);recordLog(completeState().contentLogs,'调整横幅顺序');render();};
-  const opsPortalContent=kind=>{const arr=contentArray(kind);return card('同源内容管理',arr.map((x,i)=>`<div class="wf-split" style="padding:12px 0;border-bottom:1px solid var(--line2)"><div><b>${esc(x.t||x.draft?.t)}</b><div class="wf-hint">${({on:'已上架',off:'已下架',draft:'草稿'})[x.st]}${x.draft?' · 有未发布草稿':''}</div></div><div class="wf-actions">${btn('编辑',`closureContentEdit('${kind}','${x.id}')`)}${btn(x.st==='on'?'下架':x.st==='draft'?'编辑发布':'上架',`ctToggle('${kind}','${x.id}')`)}${kind==='banner'?btn('上移',`ctMove('${x.id}',-1)`)+btn('下移',`ctMove('${x.id}',1)`):''}</div></div>`).join(''))+card('内容变更记录',completeState().contentLogs.map(h=>'<p>'+esc(h.at+' · '+h.text)+'</p>').join('')||'<p>尚无本次会话修改。</p>');};
+  const opsPortalContent=kind=>{const arr=contentArray(kind);return card('同源内容管理',arr.map((x,i)=>`<div class="wf-split" style="padding:12px 0;border-bottom:1px solid var(--line2)"><div><b>${esc(x.t||x.draft?.t)}</b><div class="wf-hint">${({on:'已上架',off:'已下架',draft:'草稿'})[x.st]}${x.draft?' · 有未发布草稿':''}</div></div><div class="wf-actions">${btn('编辑',`closureContentEdit('${kind}','${x.id}')`)}${btn(x.st==='on'?'下架':x.st==='draft'?'编辑发布':'上架',`ctToggle('${kind}','${x.id}')`)}${kind==='banner'?btn('上移',`ctMove('${x.id}',-1)`)+btn('下移',`ctMove('${x.id}',1)`):''}</div></div>`).join(''))+card('内容变更记录',completeState().contentLogs.map(h=>'<p>'+esc(h.at+' · '+h.text)+'</p>').join('')||'<p>暂无修改记录。</p>');};
   function publishedCases(){
     if(previewPublicContent)return previewPublicContent.cases;
     const completed=new Set(orders().filter(x=>x.stage>=10&&x.audit===5&&live(x)).map(x=>x.no));
@@ -13196,7 +13213,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.PG_portal_home=()=>{const html=managedHomeBase();if(S.role==='gov_leader')return html;const tpl=document.createElement('template');tpl.innerHTML=html;const active=BANNERS.filter(b=>b.st==='on').sort((a,b)=>a.pos-b.pos)[0],hero=tpl.content.querySelector('.home-hero');const photo=DEMO_PHOTOS[active?.photo];if(hero&&photo){hero.dataset.bannerId=active.id;hero.style.setProperty('--home-hero-photo','url("'+photo.src+'")');}const notice=tpl.content.querySelector('.notice');if(notice)notice.innerHTML='<div class="hd">已发布公告 '+btn('全部公告',"go('portal','notices')")+'</div>'+noticesHtml();const cases=tpl.content.querySelector('.demo-case-grid');if(cases)cases.outerHTML=caseGallery(3);return tpl.innerHTML;};
   window.xhShareProfile=async id=>{if(!TEAMS.some(t=>t.id===id))return deny('主页不存在');const url=location.href.split('#')[0]+'#/portal/creator-home/visitor/'+id;let done=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);done=true;}}catch{}if(!done){const t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{done=document.execCommand('copy');}catch{}t.remove();}if(done)toast('已复制当前平台的公开主页定位链接；非公网托管地址');else confirmDialog({title:'复制平台主页链接',sub:'浏览器限制自动复制，请手动复制；对方需持有同一平台文件',layout:'center',body:'<textarea readonly class="inp" rows="4">'+esc(url)+'</textarea>',acts:[{n:'关闭',f:'closeModal()'}]});};
   const applyHashWithShare=window.applyHash;window.applyHash=()=>{const parts=hashParts();if(parts[0]==='portal'&&parts[1]==='creator-home'&&parts[3]&&TEAMS.some(t=>t.id===parts[3]))S.chId=parts[3];return applyHashWithShare();};
-  window.closurePolicy=()=>confirmDialog({title:'平台使用说明与资料规范',sub:'账户、交易与资金处理规范',layout:'center',closeButton:true,body:'<p>平台业务数据已脱敏处理。签约、付款与开票按线下对公流程办理；平台不托管资金、不分账、不代付。</p><p>本次修改和上传附件保存在当前会话，请及时导出留存。导出的 JSON / CSV / ZIP 为业务资料副本。</p><p>公开作品须由对应主体确认授权并通过政务审核；摄影图片为正版授权配图。</p>',acts:[{n:'关闭',f:'closeModal()'}]});
+  window.closurePolicy=()=>confirmDialog({title:'平台使用说明与资料规范',sub:'账户、交易与资金处理规范',layout:'center',closeButton:true,body:'<p>平台业务数据已脱敏处理。签约、付款与开票按线下对公流程办理；平台不托管资金、不分账、不代付。</p><p>导出的 JSON / CSV / ZIP 为业务资料副本。</p><p>公开作品须由对应主体确认授权并通过政务审核；摄影图片为正版授权配图。</p>',acts:[{n:'关闭',f:'closeModal()'}]});
   function registerStageEvent(name,title,recipients){const fn=window[name];window[name]=function(){const x=current(),n=x.logs.length;const result=fn.apply(this,arguments);if(x.logs.length>n)notify('order',title,x.title,recipients(x),{type:'order',id:x.no});return result;};}
   registerStageEvent('wfContractSave','线下合同已登记',x=>[sellerRecipient(x)]);registerStageEvent('wfDepositConfirm','保证金支付已确认',x=>[sellerRecipient(x),ownerRecipient(x)]);registerStageEvent('wfCancelOrder','商单已取消',x=>[ownerRecipient(x),...x.bids.map(b=>actorRecipient(b.subjectId,b.role))]);
   const issueBase=window.wfCreate;window.wfCreate=()=>{const before=current(),stage=before.stage;issueBase();const x=current();if(x.stage===1&&(x.no!==before.no||stage===0))notify('order','需求发布成功',x.title,[ownerRecipient(x)],{type:'order',id:x.no});};
@@ -13212,26 +13229,26 @@ body.auth-mode .auth-wrap .grid{width:100%}
     PREHEAT_TASKS.forEach(t=>{t.assignments??=[];t.lifecycle??='active';if(t.st==='recruit'&&!t.assignments.length)t.st=t.pubsData.length?'running':'draft';if(['draft','recruit','running'].includes(t.st)){t.showEnd=simulationDate(14).slice(0,10);t.recruitUntil=simulationDate(7).slice(0,10);}else t.recruitUntil??=simulationDate(-7).slice(0,10);const allowed=filmsFor(t.ownerId);if(!allowed.some(f=>f.id===t.order))t.order=allowed[0]?.id||'';t.pubsData.forEach(p=>p.publisherId??='media1');});
     OPS_CASES.forEach(x=>{x.sourceApproved=true;x.photo??=xhPhotoFor(x.t);x.body??='历史已审案例：'+x.t;x.sourceId??='historical:'+x.id;});
     BANNERS.forEach(x=>{x.photo??=xhPhotoFor(x.t);x.body??=x.sub||'运营横幅';});NOTICES.forEach(n=>n.body??='公告正文：'+n.t+'。');
-    if(!c.showcases.length)BASE.showcase.forEach((r,i)=>{const s=directory.find(s=>s.name===r.own)||directory.find(s=>s.id===(i%2?'ent1':'creator1')),team=teamSubjects.find(t=>t.id===s.id),work=team?SUP_HOME[team.teamId]?.works[i%SUP_HOME[team.teamId].works.length]:null,status=r.st==='on'?'published':r.st==='review'?'pending':'withdrawn';const item={id:'SHOW-2026-'+i,subjectId:s.id,role:s.role,owner:s.name,title:work?.t||r.t,sourceKind:work?'work':'historical',sourceKey:work?'work:'+work.id:'historical:'+i,workId:work?.id,profileId:team?.teamId,photo:work?.photo||xhPhotoFor(r.t),status,consent:true,note:'历史作品展示申请',at:stamp(),rules:activeRuleSnapshot(),history:[{at:stamp(),by:'平台预置',text:'展示申请：'+status}],reviewedBy:status==='published'?'政务领导审核岗':'',reviewNote:status==='published'?'审核通过':'',reviewedAt:status==='published'?stamp():''};c.showcases.push(item);if(work)work.st=status==='pending'?'review':status==='published'?'passed':'private';if(status==='pending')notify('showcase','展示申请待审核',item.title,[reviewer],{type:'showcase',id:item.id});});
+    if(!c.showcases.length)BASE.showcase.forEach((r,i)=>{const s=directory.find(s=>s.name===r.own)||directory.find(s=>s.id===(i%2?'ent1':'creator1')),team=teamSubjects.find(t=>t.id===s.id),work=team?SUP_HOME[team.teamId]?.works[i%SUP_HOME[team.teamId].works.length]:null,status=r.st==='on'?'published':r.st==='review'?'pending':'withdrawn';const item={id:'SHOW-2026-'+i,subjectId:s.id,role:s.role,owner:s.name,title:work?.t||r.t,sourceKind:work?'work':'historical',sourceKey:work?'work:'+work.id:'historical:'+i,workId:work?.id,profileId:team?.teamId,photo:work?.photo||xhPhotoFor(r.t),status,consent:true,note:'历史作品展示申请',at:stamp(),rules:activeRuleSnapshot(),history:[{at:stamp(),by:'系统',text:'展示申请：'+status}],reviewedBy:status==='published'?'政务领导审核岗':'',reviewNote:status==='published'?'审核通过':'',reviewedAt:status==='published'?stamp():''};c.showcases.push(item);if(work)work.st=status==='pending'?'review':status==='published'?'passed':'private';if(status==='pending')notify('showcase','展示申请待审核',item.title,[reviewer],{type:'showcase',id:item.id});});
     // 原首页已归档案例的仿真授权，使用与新申请相同的公开状态。
     const example=orders().find(x=>x.no==='MTG-2026-010'&&x.stage===10&&x.audit===5);
     if(example&&!c.showcases.some(r=>r.orderNo===example.no)){
       const at=stamp();
       c.showcases.push({id:'SHOW-DEMO-ORDER-010',sourceKind:'order',sourceKey:'order:'+example.no,orderNo:example.no,
         subjectId:example.ownerId,role:example.ownerRole,owner:example.owner,title:example.title,photo:example.photo,
-        consent:true,status:'published',reviewedBy:'平台运营（演示）',reviewedAt:at,at,
-        note:'公开授权演示记录',reviewNote:'已核对公开授权（演示）',rules:activeRuleSnapshot(),
-        history:[{at,by:'平台预置',text:'示例商单已完成并获授权公开'}]});
+        consent:true,status:'published',reviewedBy:'平台运营',reviewedAt:at,at,
+        note:'公开授权记录',reviewNote:'已核对公开授权',rules:activeRuleSnapshot(),
+        history:[{at,by:'系统',text:'商单已完成并获授权公开'}]});
     }
     BRAND_EVENTS.filter(e=>e.st==='signup').forEach((e,i)=>e.time=simulationDate(7+i*5).replace('T',' '));
-    c.trials.push({id:'TRIAL-2026-001',subjectId:'ent1',role:'ent',owner:subjectLabel('ent1'),tool:AIGC_TOOLS[0].n,note:'需求：短剧分镜脚本体验',status:'pending',at:stamp(),history:[{at:stamp(),by:'平台预置',text:'试用意向'}]});
-    c.registrations.push({id:'REG-2026-001',eventId:BRAND_EVENTS[0].id,subjectId:'creator1',role:'creator',owner:subjectLabel('creator1'),status:'registered',at:stamp(),history:[{at:stamp(),by:'平台预置',text:'报名记录'}]});
+    c.trials.push({id:'TRIAL-2026-001',subjectId:'ent1',role:'ent',owner:subjectLabel('ent1'),tool:AIGC_TOOLS[0].n,note:'需求：短剧分镜脚本体验',status:'pending',at:stamp(),history:[{at:stamp(),by:'系统',text:'试用意向'}]});
+    c.registrations.push({id:'REG-2026-001',eventId:BRAND_EVENTS[0].id,subjectId:'creator1',role:'creator',owner:subjectLabel('creator1'),status:'registered',at:stamp(),history:[{at:stamp(),by:'系统',text:'报名记录'}]});
     notify('trial','试用意向待跟进',c.trials[0].tool,[operator],{type:'trial',id:c.trials[0].id});
   }
   window.resetAll=()=>{
     const role=S.role,entSubject=S.entSubject,entMode=S.entMode,creatorSubject=S.creatorSubject;
     closeModal();xhFiles.reset();PREHEAT_TASKS.splice(0,PREHEAT_TASKS.length,...clone(BASE.tasks));MEDIA_ACCTS.splice(0,MEDIA_ACCTS.length,...clone(BASE.accounts));BANNERS.splice(0,BANNERS.length,...clone(BASE.banners));NOTICES.splice(0,NOTICES.length,...clone(BASE.notices));OPS_CASES.splice(0,OPS_CASES.length,...clone(BASE.cases));SHOWCASE.splice(0,SHOWCASE.length,...clone(BASE.showcase));BRAND_EVENTS.splice(0,BRAND_EVENTS.length,...clone(BASE.events));DAN_SAMPLE.splice(0,DAN_SAMPLE.length,...clone(BASE.dan));Object.keys(SUP_HOME).forEach(k=>delete SUP_HOME[k]);Object.assign(SUP_HOME,clone(BASE.profiles));TEAMS.splice(0,TEAMS.length,...clone(BASE.teams));Object.assign(ORDER,clone(BASE.order));
-    S=Object.assign(initState(),{role,entSubject:entSubject||'ent1',entMode:entMode||'demand',creatorSubject:creatorSubject||'creator1',mediaQuotes:clone(BASE.quotes),extVideos:clone(BASE.extVideos)});xhResetLedger();initializeClosedData();active(current());const landing=role==='ops'?['ops','dashboard']:role==='visitor'?['portal','home']:role==='media'?['preheat','hall']:['trade','my-orders'];go(landing[0],landing[1]);toast('会话数据已恢复初始状态，订单编号不会重复');
+    S=Object.assign(initState(),{role,entSubject:entSubject||'ent1',entMode:entMode||'demand',creatorSubject:creatorSubject||'creator1',mediaQuotes:clone(BASE.quotes),extVideos:clone(BASE.extVideos)});xhResetLedger();initializeClosedData();active(current());const landing=role==='ops'?['ops','dashboard']:role==='visitor'?['portal','home']:role==='media'?['preheat','hall']:['trade','my-orders'];go(landing[0],landing[1]);toast('业务数据已重置');
   };
   window.closureChooseActor=id=>{const s=directory.find(s=>s.id===id&&s.role===S.role);if(!s||!['ent','creator','media'].includes(S.role))return deny('不能切换到其他角色的主体');if(S.role==='ent')S.entSubject=id;else if(S.role==='media')S.mediaSubject=id;else S.creatorSubject=id;S.osLedger={};closeModal();go(S.role==='media'?'preheat':'trade',S.role==='media'?'hall':'my-orders');};
   window.xhChooseSubject=id=>closureChooseActor(id);
@@ -13254,8 +13271,8 @@ body.auth-mode .auth-wrap .grid{width:100%}
     go('ops',page);
   };
   window.PG_ops_ops_users=()=>pageHead(modOf('ops'),pageOf('ops','ops-users'))
-    +opsPanelTabs('ops-users','opsSubjectTab',[['subjects','主体资料'],['channels','渠道账号']])
-    +(S.opsSubjectTab==='channels'?opsChannelReviews():opsSubjectChecks());
+    +opsPanelTabs('ops-users','opsSubjectTab',[['accounts','用户管理'],['channels','渠道账号']])
+    +(S.opsSubjectTab==='channels'?opsChannelReviews():userManagement());
   window.PG_ops_ops_orders=()=>pageHead(modOf('ops'),pageOf('ops','ops-orders'))
     +opsPanelTabs('ops-orders','opsOrderTab',[['orders','全部商单'],['disputes','争议处置']])
     +(S.opsOrderTab==='disputes'?disputeRows(true):listPage(false));
@@ -13274,7 +13291,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.PG_ops_dashboard=()=>{
     const state=completeState();
     const pending=[
-      ['主体待核对',Object.values(state.checks).filter(x=>x.status==='pending').length,"go('ops','subject-checks')"],
+
       ['渠道待核验',channels().filter(a=>a.st==='review').length,"go('ops','channel-reviews')"],
       ['外部视频待审',S.extVideos.filter(v=>v.st==='pending').length,"closureReviewTab('pending');go('ops','ops-audit')"],
       ['作品展示待审',state.showcases.filter(r=>r.status==='pending').length,"closureReviewTab('pending');go('ops','ops-audit')"],
@@ -13287,7 +13304,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
 
   const backFromDetail=window.drillBack;window.drillBack=()=>{if(S.mod==='trade'&&['order-detail','deliver-detail'].includes(S.drill)&&!S.drillMid){if(S.role==='ops')return S.page==='all-orders'?go('trade','all-orders'):go('ops','ops-orders');return go('trade','my-orders');}backFromDetail();};
 
-  window.closureAskReset=()=>confirmDialog({title:'重置全部会话数据？',sub:'本次新增、修改与上传附件会清除，恢复初始数据',layout:'center',closeButton:true,body:'<p>订单、投放、账号核验、规则、主页、展示、报名、试用、消息和人工台账将一并恢复初始数据。</p><p>如需保留资料，请先导出相关记录及凭证。此操作不执行任何资金动作。</p>',acts:[{n:'暂不重置',f:'closeModal()'},{n:'确认重置全部数据',f:'closeModal();resetAll()',primary:true}]});
+  window.closureAskReset=()=>confirmDialog({title:'重置全部业务数据？',sub:'本次新增、修改与上传附件会清除，恢复初始数据',layout:'center',closeButton:true,body:'<p>订单、投放、账号核验、规则、主页、展示、报名、试用、消息和人工台账将一并恢复初始数据。</p><p>如需保留资料，请先导出相关记录及凭证。此操作不执行任何资金动作。</p>',acts:[{n:'暂不重置',f:'closeModal()'},{n:'确认重置全部数据',f:'closeModal();resetAll()',primary:true}]});
   // 老入口一并指向闭环实现，避免按钮别名保留旧逻辑。
   window.crSubmit=window.wfCreate;window.crDraft=window.wfSaveDraft;window.bdSubmit=window.wfBid;window.bdWithdraw=window.wfWithdraw;window.dlUpload=window.wfDeliver;window.dpSubmit=window.wfDisputeSave;window.msgReadAll=window.closureReadAll;window.fdDownload=()=>downloadData('台账修改记录.json',xhLedgerAudit());
   addPage('preheat','licenses','成片使用授权',OWNER.concat(['ops']),'授权关联具体成片版本，撤销后停止新的投放使用；不操作外部版权系统');
@@ -13295,6 +13312,362 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.closureGrantFilm=id=>{const f=allFilmAssets().find(f=>f.id===id&&f.ownerId===subjectId());if(!xhCanIssue()||!f)return deny('仅成片所有主体可以登记授权');completeState().grantFilm=id;confirmDialog({title:'登记成片使用授权',sub:f.title+' / '+f.versionId,layout:'center',closeButton:true,body:form(selectField('filmTo','被授权主体 *',directory.filter(s=>s.id!==subjectId()&&s.role!=='ops').map(s=>[s.id,s.name]))+field('filmProof','线下授权依据索引 *'))+'<p class="wf-hint">仅记录线下授权，关联当前已审版本；不调用外部版权或签章系统。</p>',acts:[{n:'取消',f:'closeModal()'},{n:'保存使用授权',f:'closureGrantFilmSave()',primary:true}]});};
   window.closureGrantFilmSave=()=>{const c=completeState(),f=allFilmAssets().find(f=>f.id===c.grantFilm&&f.ownerId===subjectId()),to=directory.find(s=>s.id===value('filmTo'));if(!xhCanIssue()||!f||!to||to.id===subjectId()||to.role==='ops'||!value('filmProof'))return deny('请填写有效被授权主体及依据');c.filmLicenses??=[];if(c.filmLicenses.some(g=>g.assetId===f.id&&g.versionId===f.versionId&&g.toId===to.id&&g.status==='active'))return deny('已有有效授权');const g={id:'LICENSE-'+Date.now(),assetId:f.id,title:f.title,versionId:f.versionId,fromId:subjectId(),toId:to.id,status:'active',proof:value('filmProof'),at:stamp()};c.filmLicenses.push(g);notify('order','收到成片使用授权',f.title,[actorRecipient(to.id,to.role)],{type:'film',id:g.id});closeModal();render();};
   window.closureRevokeFilm=id=>{const g=(completeState().filmLicenses||[]).find(g=>g.id===id);if(!xhCanIssue()||!g||g.fromId!==subjectId()||g.status!=='active')return deny('无权撤销此授权');g.status='revoked';g.revokedAt=stamp();const to=directory.find(s=>s.id===g.toId);notify('order','成片使用授权已撤销',g.title+'；停止新的投放使用，历史发布记录保留',[actorRecipient(g.toId,to.role)],{type:'film',id:g.id});render();};
+
+  // 本地交互原型。账号、验证码、登录记录仅在本页会话内有效。
+  const identities={gov:['政府','查看项目进度和投放情况'],ent:['企业','发单、承制与登记投放'],media:['融媒体','管理渠道和执行投放'],creator:['个人创作者','维护报价和回填发布数据']};
+  for(const [id,[n,sub]] of Object.entries(identities))Object.assign(roleOf(id),{n,tag:n,sub});
+  const demos=['gov','ent','media','creator','ops'].map((role,i)=>({
+    role,id:xhDefaultSubject(role),phone:'1380000000'+(i+1),name:['gov001','company01','media01','artist01','admin01'][i],logs:[],demo:true
+  }));
+  const users=demos.slice(),codes=new Map(),limits=new Map();
+  let accountFilter={};
+  demos.forEach((u,i)=>{
+    u.created='2026-12-0'+(i+1)+' 09:00';
+    u.disabled=false;u.operations=[];
+    u.logs.push(['2026-12-0'+(7-i)+' 10:30',i%2?'短信验证码':'账号密码','成功']);
+  });
+  function operatorAccount(id){
+    if(user?.role!=='ops'||S.role!=='ops')return null;
+    return users.find(u=>u.id===id&&u.role!=='ops');
+  }
+  // 仅在打开的同一原型页面之间同步账号状态，不传输手机号、密码和验证码。
+  let accountBus=null;
+  try{accountBus=new BroadcastChannel('spark-accounts:'+location.pathname)}catch{}
+  function sendStatus(u){
+    accountBus?.postMessage({kind:'status',id:u.id,disabled:u.disabled,changed:u.changed});
+  }
+  if(accountBus){
+    accountBus.onmessage=({data})=>{
+      if(data?.kind==='sync'){
+        users.filter(u=>u.changed&&u.role!=='ops').forEach(sendStatus);return;
+      }
+      const u=users.find(x=>x.id===data?.id&&x.role!=='ops');
+      if(!u||data.kind!=='status'||typeof data.disabled!=='boolean'||!Number.isFinite(data.changed)||data.changed<=(u.changed||0))return;
+      u.disabled=data.disabled;u.changed=data.changed;
+      if(user===u&&u.disabled){axOut();toast('账号已禁用，请联系平台运营')}
+      else if(S.role==='ops'&&S.page==='ops-users'&&S.opsSubjectTab!=='channels'){closeModal();render()}
+    };
+    accountBus.postMessage({kind:'sync'});
+  }
+  const statusLabel=u=>u.disabled?'已禁用':'正常';
+  const statusChip=u=>`<span class="chip ${u.disabled?'a':'g'}">${statusLabel(u)}</span>`;
+  const lastLogin=u=>u.logs.find(l=>l[2]==='成功')?.[0]||'—';
+  const accountBusiness=u=>{
+    const list=orders();
+    return [
+      ['发起商单',list.filter(x=>x.ownerId===u.id)],
+      ['承接商单',list.filter(x=>x.sellerId===u.id&&x.stage>=3)],
+      ['发起投放',PREHEAT_TASKS.filter(t=>t.ownerId===u.id)],
+      ['执行投放',PREHEAT_TASKS.filter(t=>[...t.assignments||[],...t.pubsData||[]].some(a=>a.publisherId===u.id))]
+    ];
+  };
+  function userManagement(){
+    if(user?.role!=='ops')return '';
+    const f=accountFilter;
+    const rows=users.filter(u=>u.role!=='ops'&&(!f.role||u.role===f.role)&&(!f.state||statusLabel(u)===f.state)
+      &&(!f.from||u.created.slice(0,10)>=f.from)&&(!f.to||u.created.slice(0,10)<=f.to)
+      &&(!f.q||[u.name,subjectLabel(u.id),u.phone,masked(u)].some(v=>v.toLowerCase().includes(f.q.toLowerCase()))))
+      .sort((a,b)=>b.created.localeCompare(a.created));
+    const filters=`<form class="umFilters" onsubmit="event.preventDefault();umQuery(this)">
+      <label>关键词<input class="inp" name="q" placeholder="登录账号、手机号或用户名称" value="${esc(f.q||'')}"></label>
+      <label>业务身份<select class="inp" name="role">${optionList([['','全部身份'],...Object.entries(identities).map(([k,[n]])=>[k,n])],f.role||'')}</select></label>
+      <label>账号状态<select class="inp" name="state">${optionList([['','全部状态'],['正常','正常'],['已禁用','已禁用']],f.state||'')}</select></label>
+      <label>注册起始日期<input class="inp" type="date" name="from" value="${f.from||''}"></label>
+      <label>注册截止日期<input class="inp" type="date" name="to" value="${f.to||''}"></label>
+      <div class="wf-actions"><button class="btn primary" type="submit">查询</button>${btn('重置','umQuery()')}</div></form>`;
+    return card('用户列表 · '+rows.length,filters+(rows.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>登录账号 / 用户名称</th><th>绑定手机号</th><th>业务身份</th><th>注册时间</th><th>最近登录时间</th><th>账号状态</th><th>操作</th></tr></thead><tbody>${rows.map(u=>`<tr>
+      <td><b>${esc(u.name)}</b><div class="wf-hint">${esc(subjectLabel(u.id))}</div></td><td>${masked(u)}</td><td>${roleOf(u.role).n}</td><td>${u.created}</td><td>${lastLogin(u)}</td><td>${statusChip(u)}</td>
+      <td><div class="wf-actions">${btn('详情',`umDetail('${u.id}')`)}${btn(u.disabled?'启用':'禁用',`umConfirm('${u.id}')`)}</div></td></tr>`).join('')}</tbody></table></div>`:empty('没有符合筛选条件的用户')));
+  }
+  window.umQuery=form=>{
+    if(user?.role!=='ops')return;
+    const f=form?Object.fromEntries(new FormData(form)):{};
+    if(f.from&&f.to&&f.from>f.to)return toast('注册截止日期不能早于起始日期');
+    f.q=f.q?.trim();accountFilter=f;render();
+  };
+  window.umDetail=(id,tab=-1)=>{
+    const u=operatorAccount(id);if(!u)return;
+    S.opsSubjectTab='accounts';
+    const groups=accountBusiness(u);
+    const info=kvRows([['用户 ID',esc(id)],['登录账号',esc(u.name)],['用户名称',esc(subjectLabel(id))],['绑定手机号',masked(u)],['业务身份',roleOf(u.role).n],['注册时间',u.created],['账号状态',statusChip(u)]]);
+    const overview=groups.map(([title,items],i)=>`<button type="button" aria-pressed="${tab===i}" onclick="umDetail('${id}',${i})">${title}<b>${items.length}</b></button>`).join('');
+    const related=tab<0?'':`<h4>${groups[tab][0]}记录</h4>`+(groups[tab][1].map(x=>{
+      const tradeRow=tab<2;
+      const state=tradeRow?(live(x)?ORDER_STEPS[x.stage].n:lifeNames[x.lifecycle]):(taskLive(x)?pst[x.st][1]:'已取消');
+      return `<div class="umRow"><div><b>${esc(tradeRow?x.title:x.drama)}</b><div class="wf-hint">${esc(x.no)} · ${esc(state)}</div></div>${btn('查看详情',`closeModal();${tradeRow?'wfSelect':'phGo'}('${x.no}'${tradeRow?'':",'detail'"})`)}</div>`;
+    }).join('')||'<p>暂无相关记录</p>');
+    const log=u.logs.map(([time,method,result])=>`<div class="umRow"><span>${time}</span><span>${method}</span><strong>${result}</strong></div>`).join('');
+    const ops=u.operations.map(o=>`<div class="umRow"><div><b>${o.action}</b> · ${esc(o.by)}<p>${esc(o.reason)}</p></div><span>${o.time}</span></div>`).join('');
+    confirmDialog({title:'用户详情',ic:'user-round',sub:u.name,closeButton:true,
+      body:`<div class="umDetail"><h4>基本信息</h4>${info}<h4>业务概览</h4><div class="umStats">${overview}</div>${related}<h4>登录记录</h4>${log||'暂无登录记录'}<h4>操作记录</h4>${ops||'暂无操作记录'}</div>`,
+      acts:[{n:'关闭',f:'closeModal()'},{n:u.disabled?'启用账号':'禁用账号',f:`umConfirm('${id}',true)`}]});
+    $('modal').querySelector('.mb').scrollTop=0;
+  };
+  window.umConfirm=(id,detail=false)=>{
+    const u=operatorAccount(id);if(!u)return;
+    const enable=u.disabled,verb=enable?'启用':'禁用';
+    const pending=accountBusiness(u).map(([label,items],i)=>[label,items.filter(x=>i<2?(live(x)||x.lifecycle==='paused')&&x.stage>0&&x.stage<10:taskLive(x)&&!['draft','closed'].includes(x.st)).length]).filter(([,n])=>n);
+    const warning=!enable&&pending.length?`<p class="umWarn">该用户仍有未结束的业务（${pending.map(([l,n])=>l+' '+n+' 笔').join('、')}）。禁用不会终止这些业务。</p>`:'';
+    confirmDialog({title:verb+'账号',sub:u.name+' · '+roleOf(u.role).n,layout:'center',closeButton:true,ic:enable?'user-check':'user-x',
+      body:`<p>${enable?'确认恢复该账号的登录及原有业务权限？':'禁用后该用户将退出登录，无法再次登录。历史记录将保留。'}</p>${warning}
+      <label for="umReason">${verb}原因${enable?'（选填）':'（必填）'}</label><textarea class="inp" rows="3" maxlength="300" id="umReason" style="width:100%;height:auto;margin-top:8px"></textarea><div role="alert" id="umErr" style="color:#b42318"></div>`,
+      acts:[{n:'取消',f:detail?`umDetail('${id}')`:'closeModal()'},{n:'确认'+verb,f:`umSave('${id}',${enable},${detail})`,primary:true}]});
+  };
+  window.umSave=(id,enable,detail)=>{
+    const u=operatorAccount(id);if(!u||u.disabled!==enable||!$('umReason'))return;
+    const reason=$('umReason').value.trim();
+    if(!enable&&!reason){$('umErr').textContent='请填写禁用原因';$('umReason').focus();return}
+    u.disabled=!enable;u.changed=Math.max(Date.now(),(u.changed||0)+1);sendStatus(u);
+    u.operations.unshift({time:stamp(),by:user.name,action:enable?'启用':'禁用',reason:reason||'—'});
+    limits.delete(id);codes.clear();closeModal();render();
+    if(detail)umDetail(id);
+    toast('账号已'+(enable?'启用':'禁用'));
+  };
+  let user=null,mode='sms',draft=null,editing='',remember='',version=0,phoneHint='';
+  const accountMod=modOf('account');
+  const isOpsLogin=()=>!frontPreviewToken&&location.hash==='#/ops/login';
+  function openLogin(ops){
+    window.history.replaceState(null,'',ops?'#/ops/login':'#/account/login');
+    applyHash();renderAll();
+  }
+  accountMod.pages=accountMod.pages.filter(p=>p.id!=='kyc');
+  pageOf('account','security').n='账号与安全';
+  pageOf('ops','ops-users').n='账号与渠道';
+  addPage('trade','monitor','项目监管',['gov'],'查看关联项目');
+  const home=r=>r==='ops'?['ops','dashboard']:r==='gov'?['trade','monitor']:r==='ent'?['trade','my-orders']:['preheat','hall'];
+  window.xhCanIssue=window.xhDemandMode=window.xhSupplyMode=()=>S.role==='ent';
+  window.kycOK=()=>true;
+  const originalView=window.canView;
+  const seedIdentity=window.xhSubjectId,seedHome=window.homeOwnerId;
+  window.xhSubjectId=()=>user?.role===S.role?user.id:seedIdentity();
+  window.homeOwnerId=()=>user&&!user.demo?null:seedHome();
+  window.canView=(m,p)=>{
+    if(!p||!m)return false;
+    if(m.id==='account'&&p.id==='creator-home'&&user&&!user.demo)return false;
+    if(m.id==='trade'&&['gov','media','creator'].includes(S.role))return S.role==='gov'&&p.id==='monitor';
+    if(m.id==='audit'&&S.role!=='ent'&&S.role!=='ops')return false;
+    if(m.id==='preheat'){
+      if(S.role==='gov')return false;
+      if(['create','licenses'].includes(p.id)&&S.role!=='ent')return false;
+      if(['channels','quotes','publish'].includes(p.id))return PH_TAKER.includes(S.role);
+    }
+    return originalView(m,p);
+  };
+  window.PG_trade_monitor=()=>pageHead(trade,pageOf('trade','monitor'))+
+    card('关联项目',orders().filter(ownerParty).map(x=>`<details style="padding:16px;border-bottom:1px solid var(--line2)"><summary style="cursor:pointer"><b>${esc(x.title)}</b>　${esc(ORDER_STEPS[x.stage]?.n||'')} · ${lifeNames[x.lifecycle||'active']}</summary><p>${esc(x.no)}　承制方　${esc(x.supplier||'暂未定标')}</p>${versions(x)}${history(x)}</details>`).join('')||empty('暂无关联项目'))+
+    card('投放进度',PREHEAT_TASKS.filter(t=>t.ownerId===subjectId()).map(t=>`<details style="padding:16px"><summary>${esc(t.drama)} · ${taskLive(t)?pst[t.st][1]:'已取消'}</summary>${pubsTable(t)}</details>`).join('')||empty('暂无关联投放'));
+  const masked=u=>u.phone.slice(0,3)+'****'+u.phone.slice(-4);
+  const link=(label,js)=>`<button class="axLink" type="button" onclick="${js}">${label}</button>`;
+  const change=(label,k)=>link(label,`axMode('${k}')`);
+  const input=(id,label,type='text',v='',hint='')=>`<div><label for="ax${id}">${label}</label><div class="axLine"><input class="inp" id="ax${id}" type="${type}" value="${esc(v)}" placeholder="${esc(hint||label)}" autocomplete="${type==='password'?'new-password':'off'}" required>${type==='password'?link('显示',"axEye(this)") : ''}</div></div>`;
+  const val=id=>$('ax'+id)?.value||'';
+  window.axEye=b=>{const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'显示':'隐藏'};
+  const phone=()=>input('Phone','手机号码','tel',phoneHint,'请输入 11 位手机号');
+  const sms=(suffix='',label='短信验证码')=>`<div class="axLine">${input('Code'+suffix,label,'text','','6 位验证码')}<button type="button" class="btn" data-send="${suffix}" onclick="axSend('${suffix}')">获取验证码</button></div>`;
+  const pw=()=>input('Pass','设置新密码','password','','至少 6 位，不能包含空格')+input('Repeat','确认密码','password');
+  const err=msg=>{if($('axError'))$('axError').textContent=msg;else toast(msg);return false};
+  const purpose=s=>[editing||mode,s,s==='Old'?user?.phone:val('Phone').trim()].join('/');
+  function tickCodes(){document.querySelectorAll('[data-send]').forEach(b=>{
+    const ttl=Math.ceil(((codes.get(purpose(b.dataset.send))?.sent||0)+60000-Date.now())/1000);
+    const box=$('axCode'+b.dataset.send);if(ttl>0&&box&&!box.value&&!box.dataset.sent){box.value=codes.get(purpose(b.dataset.send)).code;box.dataset.sent='yes'}
+    b.disabled=ttl>0;b.textContent=b.disabled?ttl+' 秒':'获取验证码';
+  })}
+  setInterval(tickCodes,1000);
+  window.axSend=(s='')=>{
+    if(mode==='ops')return;
+    const number=s==='Old'?user.phone:val('Phone').trim(),key=purpose(s);
+    if(!/^1[3-9]\d{9}$/.test(number))return err('请输入有效的 11 位手机号码');
+    if(Date.now()-codes.get(key)?.sent<60000)return;
+    const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+    codes.set(key,{sent:Date.now(),code});$('axCode'+s).value=code;tickCodes();err('');toast('验证码 5 分钟内有效');
+  };
+  function signIn(u,how){
+    if(u.disabled){u.logs.unshift([stamp(),how,'已禁用']);codes.clear();tickCodes();return err('账号已禁用，请联系平台运营')}
+    version++;user=u;editing='';phoneHint='';draft=null;codes.clear();
+    u.logs.unshift([stamp(),how,'成功']);S.role=u.role;S.roleMenu=false;S.osLedger={};S.workflowDraft={};S.hqKw='';S.msgFilter='all';
+    S.entSubject=u.role==='ent'?u.id:'ent1';S.mediaSubject=u.role==='media'?u.id:'media1';S.creatorSubject=u.role==='creator'?u.id:'creator1';
+    mode='sms';closeModal();go(...home(u.role));
+  }
+  window.axOut=()=>{
+    version++;mode=user?.role==='ops'?'ops':'sms';editing='';user=null;draft=null;codes.clear();phoneHint='';
+    S.role='visitor';S.cslOn=false;S.roleMenu=false;closeModal();openLogin(mode==='ops');
+  };
+  window.axSubmit=async f=>{
+    const button=f.querySelector('[type=submit]'),n=val('Name').trim(),number=val('Phone').trim(),p=val('Pass'),rev=version;
+    if(button.disabled)return;
+    button.disabled=true;
+    try{
+      const found=users.find(u=>u.phone===number);
+      if(editing){
+        if(!user||!check('Old'))return;
+        if(editing==='phone'){
+          if(found)return err('该手机号已绑定账号，请更换号码');
+          if(!check())return;
+          user.phone=number;
+        }else{
+          if(!validPW())return;
+          await setPassword(user,p);
+        }
+        codes.clear();editing='';render();toast('保存成功');return;
+      }
+      if(mode==='pick'){
+        const role=f.elements.kind.value;
+        if(!draft||!identities[role])return;
+        const u={...draft,role,id:'local-'+crypto.randomUUID(),logs:[],operations:[],created:stamp(),disabled:false};
+        directory.push({id:u.id,role,name:u.name});users.push(u);signIn(u,'注册');return;
+      }
+      if(mode==='pwd'||mode==='ops'){
+        if(!noSpaces(p))return;
+        const ops=mode==='ops';
+        const u=users.find(u=>(u.role==='ops')===ops&&(u.name.toLowerCase()===n.toLowerCase()||!ops&&u.phone===n));
+        const key=u?.id||n,limit=limits.get(key)||{count:0};
+        if(limit.until>Date.now())return err('尝试次数过多，请 60 秒后重试');
+        const ok=u&&(u.hash?await digest(p,u.salt)===u.hash:u.demo&&p==='SparkOrigin2026!');
+        if(rev!==version||!f.isConnected)return;
+        if(!ok){
+          if(u)u.logs.unshift([stamp(),'账号密码','失败']);
+          if(++limit.count>=5){limit.until=Date.now()+60000;limit.count=0}
+          limits.set(key,limit);return err('账号或密码错误');
+        }
+        if(!ops)remember=$('axKeep').checked?n:'';
+        limits.delete(key);signIn(u,'账号密码');return;
+      }
+      if(!check()){
+        if(mode==='sms'&&found&&found.role!=='ops')found.logs.unshift([stamp(),'短信验证码','失败']);
+        return;
+      }
+      if(mode==='reg'){
+        if(found)return err('该手机号已注册，请登录或找回密码');
+        if(!validName(n)||!validPW())return;
+        const next={name:n,phone:number};await setPassword(next,p);
+        if(rev!==version||!f.isConnected)return;
+        codes.clear();draft=next;selectedKind='';phoneHint=number;mode='pick';render();return;
+      }
+      if(found?.role==='ops')return err('该号码无法用于用户登录');
+      if(!found){
+        phoneHint=number;axMode('reg');err('该号码未注册普通账号，请完成注册');return;
+      }
+      if(mode==='reset'){
+        if(!validPW())return;
+        await setPassword(found,p);limits.delete(found.id);codes.clear();remember=found.name;axMode('pwd');toast('密码已重置，请重新登录');return;
+      }
+      signIn(found,'短信验证码');
+    }catch(e){console.error(e);err('操作未完成，请检查浏览器环境后重试')}finally{button.disabled=false}
+  };
+  window.axEdit=k=>{codes.clear();editing=k;version++;render();tickCodes()};
+  const accountRows=()=>kvRows([['业务身份',roleOf(S.role).n],['登录账号',esc(user.name)],['绑定手机',masked(user)]]);
+  window.PG_account_profile=()=>pageHead(accountMod,pageOf('account','profile'))+card('我的资料',accountRows()+btn('账号与安全',"go('account','security')"));
+  window.PG_account_security=()=>pageHead(accountMod,pageOf('account','security'))+
+    card('账号信息',accountRows()+'<div class="wf-actions">'+btn('修改密码',"axEdit('pass')")+btn('更换手机号',"axEdit('phone')")+btn('退出登录','axOut()')+'</div>')+
+    (editing?card(editing==='phone'?'更换手机号':'修改密码','<form class="axForm" onsubmit="event.preventDefault();axSubmit(this)">'+sms('Old','原手机号 '+masked(user))+(editing==='phone'?phone()+sms('','新号码验证码'):pw())+link('取消',"axEdit('')")+formEnd('保存')):'')+
+    card('登录设备','<p>当前浏览器 · 在线</p><p class="wf-hint">暂无其他登录设备</p>')+
+    card('登录记录',user.logs.map(([t,m,result])=>`<p>${esc(t)}　${m} · ${result}</p>`).join(''));
+  window.renderRoleSwitch=()=>{
+    $('roleSw').innerHTML=frontPreviewToken?'':!user?(S.mod==='account'?'':btn('登录 / 注册',"go('account','login');axMode('sms')")):
+      `<button class="role-btn" onclick="toggleRoleMenu()"><span class="av" style="background:#2357cd;color:white">${roleOf(user.role).n[0]}</span><span class="inf"><b>${roleOf(user.role).n}</b><span>${esc(user.name)}</span></span>⌄</button><div class="role-menu ${S.roleMenu?'open':''}">${user.role!=='ops'?link('账号与安全',"S.roleMenu=false;go('account','security')"):''}${link('退出登录','axOut()')}</div>`;
+  };
+  window.enterAs=window.setRole=window.lgEnter=id=>{if(frontPreviewToken)return;if(user)axOut();openLogin(id==='ops')};
+  const userRoute=window.route;
+  window.route=function(){
+    if(S.mod!=='account'||(S.drill||S.page)!=='security')editing='';
+    if(S.mod!=='account'||S.page!=='login'){draft=null;if(mode==='pick'||mode==='ops')mode='sms'}
+    userRoute();
+    const panel=$('main');
+    if(S.role==='gov'){
+      const tab=panel.querySelector('.sn[onclick*="trade"]');
+      if(tab)tab.textContent='项目监管';
+    }
+    panel.querySelector('#xhSubject')?.parentElement.remove();
+    panel.querySelectorAll('[onclick]').forEach(el=>{
+      const js=el.getAttribute('onclick');
+      if(/go\('account','kyc'\)/.test(js)||S.role!=='ent'&&/go\('trade','create'\)|talInvite\(|chInvite\(/.test(js))el.remove();
+    });
+  };
+  function check(s=''){
+    const c=codes.get(purpose(s));
+    if(!c||Date.now()-c.sent>=300000)return err('请重新获取验证码');
+    return c.code===val('Code'+s).trim()||err('验证码不正确');
+  }
+  const digest=async(text,salt)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+text)))).join('.');
+  async function setPassword(u,p){
+    const salt=crypto.randomUUID(),hash=await digest(p,salt);
+    Object.assign(u,{salt,hash});
+  }
+  const noSpaces=p=>!/\s/u.test(p)||err('密码不能包含空格');
+  const validPW=()=>noSpaces(val('Pass'))&&noSpaces(val('Repeat'))&&
+    (Array.from(val('Pass')).length>=6||err('密码至少需要 6 位'))&&
+    (val('Pass')===val('Repeat')||err('两次输入的密码不一致'));
+  const validName=n=>/^[a-z][a-z0-9_]{5,19}$/i.test(n)&&!users.some(u=>u.name.toLowerCase()===n.toLowerCase())||err('账号需以字母开头，限 6–20 位字母、数字或下划线，且不能重复');
+  window.axMode=k=>{if(isOpsLogin()||k==='ops')return;version++;draft=null;editing='';mode=k;render();tickCodes()};
+  window.axDemo=i=>{
+    const u=demos[i];
+    if(mode==='sms'){$('axPhone').value=u.phone;if(!codes.has(purpose())||Date.now()-codes.get(purpose()).sent>=60000)axSend();else $('axCode').value=codes.get(purpose()).code}
+    else{$('axName').value=u.name;$('axPass').value=u.hash?'':'SparkOrigin2026!';if(u.hash)err('该账号已改密，请输入新密码')}
+  };
+  window.axTerms=privacy=>confirmDialog({title:privacy?'隐私政策':'用户协议',body:privacy?'手机号用于登录验证和密码找回。请妥善保管密码和验证码。':'请使用本人账号，并确保您有权上传和发布相关内容。',acts:[{n:'关闭',f:'closeModal()'}]});
+  const formEnd=label=>`<div role="alert" id="axError"></div><button type="submit" class="btn primary">${label}</button></form>`;
+  let selectedKind='';
+  const identityGuide={
+    gov:['政府部门可发布制作商单、发起投放任务，不参与投标、承制或投放执行。','本部门发起的业务、关联投放记录和线下结算台账。'],
+    ent:['企业可发布制作商单，也可参与投标、承接制作。可发起投放任务，不执行投放。','本企业作为交易一方或受邀方涉及的业务数据。'],
+    media:['融媒体机构可发布制作商单、参与投标并承接制作，也可发起投放任务，或通过自有渠道执行获指派的投放任务。','本机构的业务、名下渠道账号及报价、获指派的投放任务。'],
+    creator:['个人创作者可参与投标、承接制作并发起投放任务，不能发布制作商单或执行投放。','本人相关业务、投标记录和作品公开展示申请。']
+  };
+  window.axGuideOpen=()=>{
+    selectedKind=document.querySelector('.axChoices input:checked')?.value||'';
+    window.history.pushState(null,'','#/account/login/identities');
+    render();
+  };
+  window.axGuideBack=()=>{
+    window.history.back();
+  };
+  function loginEntry(ops){
+    return `<nav class="axEntry" aria-label="登录入口">
+      <a href="#/account/login" ${ops?'':'aria-current="page"'}>用户登录</a>
+      <a href="#/ops/login" ${ops?'aria-current="page"':''}>运营登录</a>
+    </nav>`;
+  }
+  function opsLoginPage(){
+    return `<section class="axBox" style="border-top:4px solid #193f85">
+      <div class="axTop"><strong>星火起源平台</strong></div>
+      ${loginEntry(true)}
+      <form class="axForm" onsubmit="event.preventDefault();axSubmit(this)">
+      ${input('Name','运营账号')+input('Pass','登录密码','password')}
+      ${formEnd('登录运营后台')}
+      <details><summary>选择运营账号</summary>${link('运营 · '+demos[4].name,'axDemo(4)')}</details>
+    </section>`;
+  }
+  window.PG_account_login=()=>{
+    const ops=isOpsLogin();
+    if(ops!==(mode==='ops')){version++;draft=null;codes.clear();phoneHint='';mode=ops?'ops':'sms'}
+    if(ops)return opsLoginPage();
+    const reg=mode==='reg',reset=mode==='reset',pick=mode==='pick',login=['sms','pwd'].includes(mode);
+    if(pick&&location.hash==='#/account/login/identities')return `<section class="axBox axGuide">
+      <div class="axTop"><strong>星火起源平台</strong>${link('← 返回选择','axGuideBack()')}</div>
+      <h2>业务身份说明</h2>
+      ${Object.entries(identityGuide).map(([key,[actions,scope]])=>`<article><h3>${identities[key][0]}</h3><p>${actions}</p><p><b>查看范围</b>　${scope}</p></article>`).join('')}
+      <details><summary>访客与运营人员的权限</summary>
+        <p><b>访客</b>　无需注册即可浏览门户、品牌展示和已脱敏的公开商单。</p>
+        <p><b>运营人员</b>　通过独立后台查看全部商单和投放任务，负责后台审核、主体与渠道核验、争议处置、内容发布和线下台账管理。</p>
+        <p>访客和运营人员均不参与发单、投标承制或投放业务。</p>
+      </details>
+      <button class="btn primary" type="button" onclick="axGuideBack()">返回选择业务身份</button>
+    </section>`;
+    const title=pick?'选择业务身份':reg?'创建账号':reset?'重置登录密码':'欢迎登录';
+    return `<section class="axBox"><div class="axTop"><strong>星火起源平台</strong>${link('浏览门户',"go('portal','home')")}</div>
+      ${login&&!frontPreviewToken?loginEntry(false):`<h2>${title}${pick?'<button type="button" class="axHelp" aria-label="查看业务身份说明" title="查看业务身份说明" onclick="axGuideOpen()">?</button>':''}</h2>`}
+      ${login?`<div class="axTabs">${['sms','pwd'].map((k,i)=>`<button class="${mode===k?'active':''}" onclick="axMode('${k}')">${i?'账号密码登录':'短信登录'}</button>`).join('')}</div>`:''}
+      <form class="axForm" onsubmit="event.preventDefault();axSubmit(this)">
+      ${pick?'<small>第 2 步，共 2 步。每个账号仅选择一种身份。</small><div class="axChoices">'+Object.entries(identities).map(([k,[name]])=>`<label><input type="radio" name="kind" required value="${k}" ${selectedKind===k?'checked':''}><b>${name}</b></label>`).join('')+'</div>':
+        mode==='pwd'?input('Name','登录账号或手机号','text',remember)+input('Pass','登录密码','password')+
+        '<div class="axTop"><label><input type="checkbox" id="axKeep" '+(remember?'checked':'')+'> 记住账号</label>'+change('忘记密码？','reset')+'</div>':
+        phone()+sms()+(reg?input('Name','登录账号','text','','6–20 位，以字母开头'):'')+(reg||reset?pw():'')}
+      ${login||reg?`<div class="axConsent"><input id="axAgree" type="checkbox" required><label for="axAgree">我已阅读并同意</label>${link('《用户协议》','axTerms(false)')}和${link('《隐私政策》','axTerms(true)')}</div>`:''}
+      ${formEnd(pick?'完成注册并进入平台':reg?'下一步 · 选择业务身份':reset?'确认重置':'登录')}
+      <div class="axTop">${login?change('立即注册','reg'):change(pick?'重新填写':'返回用户登录',pick?'reg':'sms')}</div>
+      ${login?`<details><summary>选择账号</summary>${demos.map((u,i)=>u.role!=='ops'?link(roleOf(u.role).n+' · '+(mode==='sms'?u.phone:u.name),'axDemo('+i+')'):'').join('')}</details>`:''}
+</section>`;
+  };
 
   initializeClosedData();
 
@@ -13305,6 +13678,20 @@ body.auth-mode .auth-wrap .grid{width:100%}
 </script>
 
 <style id="adaptive-screen-layout">
+.umFilters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:4px 0 20px}
+.umFilters label{display:grid;gap:7px;flex:1 1 135px;min-width:0;font-size:13px;color:#51627b}
+.umFilters label:first-child{flex:2 1 220px}
+.umFilters .inp{width:100%;height:38px;padding:0 10px;background:white;border:1px solid #d4deee;border-radius:8px}
+.umDetail{overflow-wrap:anywhere}
+.umDetail h4{margin:24px 0 10px;font-size:15px;color:#142953}
+.umDetail h4:first-child{margin-top:0}
+.umStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:8px}
+.umStats button{cursor:pointer;color:#41608a;border:1px solid #e0e9fa;background:#f6f9ff;border-radius:10px;padding:12px 4px}
+.umStats button:hover,.umStats button[aria-pressed=true]{border-color:#3571f6;background:#eaf1ff}
+.umStats b{display:block;font-size:22px;margin-top:5px;color:#205ad1}
+.umRow{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;border-bottom:1px solid #edf1f6;padding:10px 0}
+.umRow p{margin:5px 0 0;color:#526482;white-space:pre-wrap}
+.umWarn{background:#fff5e4;color:#92400e;padding:12px;border-radius:8px;margin:12px 0}
 :root { --screen-gutter:clamp(14px,2.65vw,64px); }
 .site-wrap,body.backoffice .site-wrap {
   width:100%; max-width:none;
