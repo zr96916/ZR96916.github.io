@@ -13559,9 +13559,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.PG_account_profile=()=>pageHead(accountMod,pageOf('account','profile'))+card('我的资料',accountRows()+btn('账号与安全',"go('account','security')"));
   window.PG_account_security=()=>pageHead(accountMod,pageOf('account','security'))+
     card('账号信息',accountRows()+'<div class="wf-actions">'+btn('修改密码',"axEdit('pass')")+btn('更换手机号',"axEdit('phone')")+btn('退出登录','axOut()')+'</div>')+
-    (editing?card(editing==='phone'?'更换手机号':'修改密码','<form class="axForm" onsubmit="event.preventDefault();axSubmit(this)">'+sms('Old','原手机号 '+masked(user))+(editing==='phone'?phone()+sms('','新号码验证码'):pw())+link('取消',"axEdit('')")+formEnd('保存')):'')+
-    card('登录设备','<p>当前浏览器 · 在线</p><p class="wf-hint">暂无其他登录设备</p>')+
-    card('登录记录',user.logs.map(([t,m,result])=>`<p>${esc(t)}　${m} · ${result}</p>`).join(''));
+    (editing?card(editing==='phone'?'更换手机号':'修改密码','<form class="axForm" onsubmit="event.preventDefault();axSubmit(this)">'+sms('Old','原手机号 '+masked(user))+(editing==='phone'?phone()+sms('','新号码验证码'):pw())+link('取消',"axEdit('')")+formEnd('保存')):'');
   window.renderRoleSwitch=()=>{
     $('roleSw').innerHTML=frontPreviewToken?'':!user?(S.mod==='account'?'':btn('登录 / 注册',"go('account','login');axMode('sms')")):
       `<button class="role-btn" onclick="toggleRoleMenu()"><span class="av" style="background:#2357cd;color:white">${roleOf(user.role).n[0]}</span><span class="inf"><b>${roleOf(user.role).n}</b><span>${esc(user.name)}</span></span>⌄</button><div class="role-menu ${S.roleMenu?'open':''}">${user.role!=='ops'?link('账号与安全',"S.roleMenu=false;go('account','security')"):''}${link('退出登录','axOut()')}</div>`;
