@@ -1472,7 +1472,7 @@ window.xhPhotoCredits=()=>confirmDialog({title:'图片来源说明',sub:'业务�
 const ROLES = [
   {id:'visitor',cat:'visitor',catN:'访客',n:'访客',tag:'—',sub:'未登录 · 只读脱敏',ic:'eye',c:'#64748b',org:'—',acc:'未登录'},
   /* 普通用户 · 政务标签：只能发单 + 发投放任务，不能接单（不接制作、也不接投放） */
-  {id:'gov',cat:'user',catN:'普通用户',n:'政务',tag:'政务',sub:'可发单 · 可发投放任务',ic:'landmark',c:'#b45309',org:'北京市门头沟区文化和旅游局',acc:'138****0001'},
+
   /* 普通用户 · 企业标签：接发单 + 发投放任务 */
   {id:'ent',cat:'user',catN:'普通用户',n:'企业',tag:'企业',sub:'可接发单 · 可发投放任务',ic:'building-2',c:'#0b1b3f',org:'京西智谷文化传媒有限公司',acc:'qiye@jingxi.com'},
   /* 普通用户 · 个人标签（原「创作者」）：接发单 + 发投放任务 */
@@ -1488,12 +1488,12 @@ const ROLES = [
 /* V7：取消政务领导角色 —— 审核权限下放至需求方（发单方）自审。
    gov_leader 这个 id 在后续代码里仍被少量历史分支引用，统一由 roleOf() 兜底映射到 gov，
    不再作为可切换身份出现在任何入口。 */
-const ALL = ['visitor','gov','ent','creator','media','ops'];
-const LOGGED = ['gov','ent','creator','media','ops'];
+const ALL = ['visitor','ent','creator','media','ops'];
+const LOGGED = ['ent','creator','media','ops'];
 /* 供给/制作方（能接单）：企业 + 个人 + 融媒体（V7 放开融媒体接制作单）；政务只发不接 */
 const SELLER = ['ent'];
 /* 可发单需求方：全部四个标签都能发单 */
-const OWNER = ['gov','ent','creator','media'];
+const OWNER = ['ent','creator','media'];
 /* 可接投放任务（预热分发接单发布）：仅融媒体 */
 const PH_TAKER = ['media','creator'];
 /* 可发投放任务：全部四个标签 */
@@ -2866,7 +2866,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&
 const money = n => '¥' + Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2, maximumFractionDigits:2});
 /* V7：gov_leader 已取消，但历史分支仍有少量引用 —— 兜底映射到 gov（普通用户·政务），
    避免取到 ROLES[0]（访客）导致误判权限。 */
-const roleOf = id => ROLES.find(r=>r.id===id) || (id==='gov_leader' ? ROLES.find(r=>r.id==='gov') : ROLES[0]);
+const roleOf = id => ROLES.find(r=>r.id===id) || (['gov','gov_leader'].includes(id)?{...ROLES[0],n:'历史机构',org:'北京市门头沟区文化和旅游局'}:ROLES[0]);
 const modOf = id => MODULES.find(m=>m.id===id) || MODULES[0];
 const pageOf = (mid,pid) => (modOf(mid).pages || []).find(p=>p.id===pid) || modOf(mid).pages[0];
 function icons(){ if(window.lucide) lucide.createIcons(); }
@@ -3507,7 +3507,7 @@ window['PG_portal_home'] = ()=>{
   <div class="sec-h"><h3>精选案例</h3><button type="button" class="btn sm" onclick="go('brand','cases')">查看全部案例</button></div>
   <div class="demo-case-grid"></div>
 
-  <div class="sec-h"><h3>五步完成一次合作</h3><div class="d">政务端全流程可追溯</div></div>
+  <div class="sec-h"><h3>五步完成一次合作</h3><div class="d">从需求发布到交付验收</div></div>
   <div class="flow5">
     ${[['STEP 01','发布需求','填写商单类型、预算、档期与交付要求'],
        ['STEP 02','投标比价','查看报价方案与匹配度，横向对比后定标'],
@@ -3534,7 +3534,7 @@ window['PG_portal_home'] = ()=>{
   <div class="pfoot">
     <div>
       <div class="bt"><i data-lucide="flame" style="width:15px;height:15px;color:var(--brand)"></i> 星火起源平台</div>
-      <div style="font-size:12.4px;color:var(--muted);line-height:1.75">面向政务与企业的影视内容接单交易平台。<br>需求发布、线下合同记录、交付版本和发单方自审全程留痕；款项按对公流程办理。</div>
+      <div style="font-size:12.4px;color:var(--muted);line-height:1.75">面向个人创作者、企业与融媒体的影视协作平台。<br>需求发布、线下合同记录、交付版本和发单方自审全程留痕；款项按对公流程办理。</div>
     </div>
     <div><div class="bt">需求方</div>
       <span class="li" onclick="go('trade','create')">发布商单</span>
@@ -12204,7 +12204,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
 
   const aliases={'ops/fee':'fund/ledger','ops/review':'ops/dashboard','preheat/distribution':'preheat/hall','fund/settle':'fund/ledger','fund/settle-detail':'fund/ledger','fund/withdraw':'fund/ledger','fund/offline':'fund/ledger','fund/offline-detail':'fund/ledger','fund/recon':'fund/records'};
   const opsRoutes={
-    'subject-checks':['ops-users','opsSubjectTab','subjects'],
+    'subject-checks':['ops-users','opsSubjectTab','certs'],
     'channel-reviews':['ops-users','opsSubjectTab','channels'],
     arbitration:['ops-orders','opsOrderTab','disputes'],
     requests:['ops-content','ctTab','activity']
@@ -12668,7 +12668,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   const actorRecipient=(id,role)=>({id,role});
   const ownerRecipient=x=>actorRecipient(x.ownerId,x.ownerRole);
   const sellerRecipient=x=>actorRecipient(x.sellerId,x.sellerRole);
-  const operator={id:'ops1',role:'ops'},reviewer={id:'gov1',role:'gov'};
+  const operator={id:'ops1',role:'ops'},reviewer=operator;
   const taskOwned=t=>S.role===t.ownerRole&&t.ownerId===subjectId()&&xhDemandMode();
   MEDIA_ACCTS.push(
     {subjectId:'creator1',plat:'视频号',acct:'陈默影像',fans:'3.2万',st:'on'},
@@ -12679,7 +12679,6 @@ body.auth-mode .auth-wrap .grid{width:100%}
   function completeState(){
     if(S.closedFlows)return S.closedFlows;
     const c=S.closedFlows={checks:{},events:[],invitations:[],showcases:[],rules:[],trials:[],registrations:[],profileLogs:[],contentLogs:[],channelLogs:[],selection:{},filters:{}};
-    directory.forEach(s=>c.checks[s.id]={id:s.id,name:s.name,status:'done',proof:'主体资料-'+s.id,history:[{at:stamp(),by:'系统',text:'资料已人工核对'}]});
     RULE_LIB.forEach((r,i)=>c.rules.push({id:r.id,name:r.n,grade:r.g,versions:[{id:r.id+'-v1',version:r.ver||'v1.0',name:r.n,grade:r.g,items:clone(r.items),handle:r.handle,at:stamp(),by:'系统'}],draft:null}));
     return c;
   }
@@ -12707,13 +12706,13 @@ body.auth-mode .auth-wrap .grid{width:100%}
     if(mid==='preheat'&&['detail','publish','settle'].includes(pid)&&!phVisible(phCurrent()))return deniedData();
     return fn();
   };};
-  window.kycState=()=>completeState().checks[subjectId()]?.status||'none';
-  window.kycOK=()=>kycState()==='done';
-  window.PG_account_kyc=()=>{const x=completeState().checks[subjectId()]||{name:subjectName(),proof:'',status:'none',history:[]};return pageHead(modOf('account'),{n:'本主体资料核对',t:'资料与核对结果按主体独立保存，不调用外部认证服务'})+banner+card(subjectName(),`<span class="chip b">${({done:'已人工核对',pending:'待运营核对',rejected:'需补充资料',none:'未登记'})[x.status]}</span>${form(field('wfSubject','主体名称 *',x.name)+field('wfSubjectIndex','证明资料索引 *',x.proof))}<div class="wf-actions">${btn(x.status==='rejected'?'补充后重新提交':'提交资料核对','wfSubjectSubmit()',true)}</div><div class="wf-log">${(x.history||[]).map(h=>`<p>${esc(h.at)} · ${esc(h.by)}<br>${esc(h.text)}</p>`).join('')}</div>`);};
-  window.wfSubjectSubmit=()=>{if(!OWNER.includes(S.role))return deny('当前岗位不能提交主体资料');if(!value('wfSubject')||!value('wfSubjectIndex'))return deny('请填写主体名称和证明资料索引');const c=completeState(),x=c.checks[subjectId()]||{id:subjectId(),history:[]};Object.assign(x,{name:value('wfSubject'),proof:value('wfSubjectIndex'),status:'pending'});recordLog(x.history,'提交主体资料，等待运营人工核对');c.checks[subjectId()]=x;notify('subject','主体资料待核对',subjectName(),[operator],{type:'subject',id:x.id});render();};
-  window.wfSubjectChecked=()=>deny('请由运营在主体资料核对页面记录结论');
-  const opsSubjectChecks=()=>Object.values(completeState().checks).map(x=>card(esc(subjectLabel(x.id)),kvRows([['状态',({done:'已核对',pending:'待核对',rejected:'已退回',none:'未登记'})[x.status]],['主体资料',esc(x.name)],['证明索引',esc(x.proof||'未登记')]])+(x.status==='pending'?form(inputArea('subject-note-'+x.id,'核对意见 *'))+'<div class="wf-actions">'+btn('核对通过',`closureSubjectDecision('${x.id}',true)`,true)+btn('退回补充',`closureSubjectDecision('${x.id}',false)` )+'</div>':''))).join('');
-  window.closureSubjectDecision=(id,pass)=>{const x=completeState().checks[id];if(S.role!=='ops'||!x||x.status!=='pending')return deny('仅运营可处理待核对资料');const note=value('subject-note-'+id);if(!note)return deny('请填写人工核对意见');x.status=pass?'done':'rejected';recordLog(x.history,(pass?'核对通过：':'退回补充：')+note);const s=directory.find(s=>s.id===id);notify('subject','主体资料核对结果',note,[actorRecipient(id,s?.role)],{type:'subject',id});render();};
+
+
+
+
+
+
+
   window.PG_trade_bid=()=>{const x=current(),b=x.bids.find(b=>b.role===S.role&&b.subjectId===subjectId()),editable=live(x)&&recruitOpen(x)&&[1,2].includes(x.stage)&&xhSupplyMode()&&x.ownerId!==subjectId();return title(x,editable?'投标报价':'历史投标详情')+card('投标记录',b?kvRows([['状态',({active:'在招中',won:'已中标',lost:'未中标',withdrawn:'已撤回',cancelled:'已取消'})[b.status]],['历史报价',money(b.price)],['承诺工期',b.days+' 天'],['历史方案',esc(b.plan)]]):'<p>尚未提交投标。</p>')+(editable?card(b?'修改或重新提交':'填写投标',form(field('wfBidPrice','报价（元）*',b?.price||'','number')+field('wfBidDays','工期（天）*',b?.days||'','number')+inputArea('wfBidPlan','方案 *',b?.plan||''))+'<div class="wf-actions">'+btn(b?'修改并重提':'提交投标','wfBid()',true)+(b?.status==='active'?btn('撤回投标','wfWithdraw()'):'')+'</div>'):card('只读归档','<p>本阶段不可修改报价；历史方案不会被空白新表单替代。</p>'));};
   function refreshInvitation(i){const x=orders().find(x=>x.no===i.orderNo);if(!x)return i;if(['pending','accepted'].includes(i.status)){if(!live(x)||![1,2].includes(x.stage))i.status='closed';else if(!recruitOpen(x))i.status='expired';}return i;}
   const inviteLabels={pending:'待响应',accepted:'已接受，待投标',declined:'已婉拒',withdrawn:'发送方已撤回',expired:'招募已截止',closed:'商单已结束招募',bid:'已参与投标'};
@@ -12727,7 +12726,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.PG_messages_messages=()=>{const c=completeState(),filter=c.filters['messages:'+actorKey()]||'all',list=myEvents().filter(e=>filter==='all'||e.kind===filter),unread=myEvents().filter(e=>!e.readBy.includes(actorKey())).length;return pageHead(modOf('messages'),{n:'消息通知中心',t:'统一接收制作、邀请、审核、渠道、展示、活动和试用的消息'},btn('全部标记已读','closureReadAll()')+btn('下载本主体消息','closureExportMessages()'))+banner+card('筛选',`<span class="chip b">未读 ${unread}</span><select class="inp u-mt12" aria-label="消息分类" onchange="closureMessageFilter(this.value)">${optionList([['all','全部消息'],['order','制作业务'],['invite','投标邀请'],['review','内容审核'],['channel','渠道核验'],['showcase','作品展示'],['trial','工具试用'],['activity','活动报名']],filter)}</select>`)+(list.map(e=>card((e.readBy.includes(actorKey())?'':'未读 · ')+esc(e.title),`<p>${esc(e.body)}</p><p class="wf-hint">${esc(e.at)}</p>${btn('查看并标记已读',`closureOpenMessage('${e.id}')`)} `)).join('')||empty('当前分类暂无消息'));};
   window.closureMessageFilter=k=>{completeState().filters['messages:'+actorKey()]=k;render();};
   window.closureReadAll=()=>{myEvents().forEach(e=>{if(!e.readBy.includes(actorKey()))e.readBy.push(actorKey());});render();};
-  window.closureOpenMessage=id=>{const e=myEvents().find(e=>e.id===id);if(!e)return deny('无权读取此消息');if(!e.readBy.includes(actorKey()))e.readBy.push(actorKey());const t=e.target;if(!t)return render();if(t.type==='invite'){completeState().filters['invite:'+actorKey()]=e.recipients.some(r=>r.id===subjectId()&&r.role===S.role)&&completeState().invitations.find(i=>i.id===t.id)?.toId===subjectId()?'received':'sent';go('trade','invitations');}else if(t.type==='order'){const x=orders().find(x=>x.no===t.id);if(x)wfSelect(x.no,canRead(x)?'order-detail':'bid');}else if(t.type==='review'){wfAuditOpen(t.id);}else if(t.type==='rules')go('audit','audit-rules');else if(t.type==='external-video'){if(S.role==='ops'){closureReviewTab('pending');go('ops','ops-audit');}else go('preheat','create');}else if(t.type==='task')phGo(t.id,'detail');else if(t.type==='film')go('preheat','licenses');else if(t.type==='channel')go(S.role==='ops'?'ops':'preheat',S.role==='ops'?'channel-reviews':'channels');else if(t.type==='subject')go(S.role==='ops'?'ops':'account',S.role==='ops'?'subject-checks':'kyc');else if(t.type==='showcase'){if(S.role==='ops'&&completeState().showcases.some(r=>r.id===t.id&&r.status==='pending'))closureShowcaseOpen(t.id);else go(S.role==='ops'?'ops':'account',S.role==='ops'?'ops-audit':'requests');}else if(t.type==='trial'||t.type==='activity'){if(S.role==='ops')opsPanelGo('ops-content',t.type);else go('brand',t.type==='trial'?'tools':'events');}else go(S.role==='ops'?'ops':'account','requests');};
+  window.closureOpenMessage=id=>{const e=myEvents().find(e=>e.id===id);if(!e)return deny('无权读取此消息');if(!e.readBy.includes(actorKey()))e.readBy.push(actorKey());const t=e.target;if(!t)return render();if(t.type==='invite'){completeState().filters['invite:'+actorKey()]=e.recipients.some(r=>r.id===subjectId()&&r.role===S.role)&&completeState().invitations.find(i=>i.id===t.id)?.toId===subjectId()?'received':'sent';go('trade','invitations');}else if(t.type==='order'){const x=orders().find(x=>x.no===t.id);if(x)wfSelect(x.no,canRead(x)?'order-detail':'bid');}else if(t.type==='review'){wfAuditOpen(t.id);}else if(t.type==='rules')go('audit','audit-rules');else if(t.type==='external-video'){if(S.role==='ops'){closureReviewTab('pending');go('ops','ops-audit');}else go('preheat','create');}else if(t.type==='task')phGo(t.id,'detail');else if(t.type==='film')go('preheat','licenses');else if(t.type==='channel')go(S.role==='ops'?'ops':'preheat',S.role==='ops'?'channel-reviews':'channels');else if(t.type==='subject')go(S.role==='ops'?'ops':'account',S.role==='ops'?'subject-checks':'security');else if(t.type==='showcase'){if(S.role==='ops'&&completeState().showcases.some(r=>r.id===t.id&&r.status==='pending'))closureShowcaseOpen(t.id);else go(S.role==='ops'?'ops':'account',S.role==='ops'?'ops-audit':'requests');}else if(t.type==='trial'||t.type==='activity'){if(S.role==='ops')opsPanelGo('ops-content',t.type);else go('brand',t.type==='trial'?'tools':'events');}else go(S.role==='ops'?'ops':'account','requests');};
   function exportableEvents(){return myEvents().map(e=>({...e,read:e.readBy.includes(actorKey())}));}
   window.closureExportMessages=()=>downloadData('消息记录.json',exportableEvents());
   function channels(){MEDIA_ACCTS.forEach((a,i)=>{a.id??='CH-SEED-'+i;a.subjectId??='media1';a.home??='https://www.xhspark.cn/channel/'+a.id;a.logs??=[{at:stamp(),by:'系统',text:'渠道账号资料'}];});return MEDIA_ACCTS;}
@@ -13210,10 +13209,10 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.closureNoticeDownload=id=>{const n=NOTICES.find(n=>n.id===id&&n.st==='on');if(n)downloadData(n.t+'.txt',n.t+'\n'+(n.body||'公告内容'),'text');};
   window.PG_portal_notices=()=>pageHead(modOf('portal'),pageOf('portal','notices'))+banner+card('已发布公告',noticesHtml(true));
   const managedHomeBase=window.PG_portal_home;
-  window.PG_portal_home=()=>{const html=managedHomeBase();if(S.role==='gov_leader')return html;const tpl=document.createElement('template');tpl.innerHTML=html;const active=BANNERS.filter(b=>b.st==='on').sort((a,b)=>a.pos-b.pos)[0],hero=tpl.content.querySelector('.home-hero');const photo=DEMO_PHOTOS[active?.photo];if(hero&&photo){hero.dataset.bannerId=active.id;hero.style.setProperty('--home-hero-photo','url("'+photo.src+'")');}const notice=tpl.content.querySelector('.notice');if(notice)notice.innerHTML='<div class="hd">已发布公告 '+btn('全部公告',"go('portal','notices')")+'</div>'+noticesHtml();const cases=tpl.content.querySelector('.demo-case-grid');if(cases)cases.outerHTML=caseGallery(3);return tpl.innerHTML;};
+  window.PG_portal_home=()=>{const html=managedHomeBase();const tpl=document.createElement('template');tpl.innerHTML=html;const active=BANNERS.filter(b=>b.st==='on').sort((a,b)=>a.pos-b.pos)[0],hero=tpl.content.querySelector('.home-hero');const photo=DEMO_PHOTOS[active?.photo];if(hero&&photo){hero.dataset.bannerId=active.id;hero.style.setProperty('--home-hero-photo','url("'+photo.src+'")');}const notice=tpl.content.querySelector('.notice');if(notice)notice.innerHTML='<div class="hd">已发布公告 '+btn('全部公告',"go('portal','notices')")+'</div>'+noticesHtml();const cases=tpl.content.querySelector('.demo-case-grid');if(cases)cases.outerHTML=caseGallery(3);return tpl.innerHTML;};
   window.xhShareProfile=async id=>{if(!TEAMS.some(t=>t.id===id))return deny('主页不存在');const url=location.href.split('#')[0]+'#/portal/creator-home/visitor/'+id;let done=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);done=true;}}catch{}if(!done){const t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{done=document.execCommand('copy');}catch{}t.remove();}if(done)toast('已复制当前平台的公开主页定位链接；非公网托管地址');else confirmDialog({title:'复制平台主页链接',sub:'浏览器限制自动复制，请手动复制；对方需持有同一平台文件',layout:'center',body:'<textarea readonly class="inp" rows="4">'+esc(url)+'</textarea>',acts:[{n:'关闭',f:'closeModal()'}]});};
   const applyHashWithShare=window.applyHash;window.applyHash=()=>{const parts=hashParts();if(parts[0]==='portal'&&parts[1]==='creator-home'&&parts[3]&&TEAMS.some(t=>t.id===parts[3]))S.chId=parts[3];return applyHashWithShare();};
-  window.closurePolicy=()=>confirmDialog({title:'平台使用说明与资料规范',sub:'账户、交易与资金处理规范',layout:'center',closeButton:true,body:'<p>平台业务数据已脱敏处理。签约、付款与开票按线下对公流程办理；平台不托管资金、不分账、不代付。</p><p>导出的 JSON / CSV / ZIP 为业务资料副本。</p><p>公开作品须由对应主体确认授权并通过政务审核；摄影图片为正版授权配图。</p>',acts:[{n:'关闭',f:'closeModal()'}]});
+  window.closurePolicy=()=>confirmDialog({title:'平台使用说明与资料规范',sub:'账户、交易与资金处理规范',layout:'center',closeButton:true,body:'<p>平台业务数据已脱敏处理。签约、付款与开票按线下对公流程办理；平台不托管资金、不分账、不代付。</p><p>导出的 JSON / CSV / ZIP 为业务资料副本。</p><p>公开作品须由对应主体确认授权并通过平台内容审核；摄影图片为正版授权配图。</p>',acts:[{n:'关闭',f:'closeModal()'}]});
   function registerStageEvent(name,title,recipients){const fn=window[name];window[name]=function(){const x=current(),n=x.logs.length;const result=fn.apply(this,arguments);if(x.logs.length>n)notify('order',title,x.title,recipients(x),{type:'order',id:x.no});return result;};}
   registerStageEvent('wfContractSave','线下合同已登记',x=>[sellerRecipient(x)]);registerStageEvent('wfDepositConfirm','保证金支付已确认',x=>[sellerRecipient(x),ownerRecipient(x)]);registerStageEvent('wfCancelOrder','商单已取消',x=>[ownerRecipient(x),...x.bids.map(b=>actorRecipient(b.subjectId,b.role))]);
   const issueBase=window.wfCreate;window.wfCreate=()=>{const before=current(),stage=before.stage;issueBase();const x=current();if(x.stage===1&&(x.no!==before.no||stage===0))notify('order','需求发布成功',x.title,[ownerRecipient(x)],{type:'order',id:x.no});};
@@ -13229,7 +13228,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
     PREHEAT_TASKS.forEach(t=>{t.assignments??=[];t.lifecycle??='active';if(t.st==='recruit'&&!t.assignments.length)t.st=t.pubsData.length?'running':'draft';if(['draft','recruit','running'].includes(t.st)){t.showEnd=simulationDate(14).slice(0,10);t.recruitUntil=simulationDate(7).slice(0,10);}else t.recruitUntil??=simulationDate(-7).slice(0,10);const allowed=filmsFor(t.ownerId);if(!allowed.some(f=>f.id===t.order))t.order=allowed[0]?.id||'';t.pubsData.forEach(p=>p.publisherId??='media1');});
     OPS_CASES.forEach(x=>{x.sourceApproved=true;x.photo??=xhPhotoFor(x.t);x.body??='历史已审案例：'+x.t;x.sourceId??='historical:'+x.id;});
     BANNERS.forEach(x=>{x.photo??=xhPhotoFor(x.t);x.body??=x.sub||'运营横幅';});NOTICES.forEach(n=>n.body??='公告正文：'+n.t+'。');
-    if(!c.showcases.length)BASE.showcase.forEach((r,i)=>{const s=directory.find(s=>s.name===r.own)||directory.find(s=>s.id===(i%2?'ent1':'creator1')),team=teamSubjects.find(t=>t.id===s.id),work=team?SUP_HOME[team.teamId]?.works[i%SUP_HOME[team.teamId].works.length]:null,status=r.st==='on'?'published':r.st==='review'?'pending':'withdrawn';const item={id:'SHOW-2026-'+i,subjectId:s.id,role:s.role,owner:s.name,title:work?.t||r.t,sourceKind:work?'work':'historical',sourceKey:work?'work:'+work.id:'historical:'+i,workId:work?.id,profileId:team?.teamId,photo:work?.photo||xhPhotoFor(r.t),status,consent:true,note:'历史作品展示申请',at:stamp(),rules:activeRuleSnapshot(),history:[{at:stamp(),by:'系统',text:'展示申请：'+status}],reviewedBy:status==='published'?'政务领导审核岗':'',reviewNote:status==='published'?'审核通过':'',reviewedAt:status==='published'?stamp():''};c.showcases.push(item);if(work)work.st=status==='pending'?'review':status==='published'?'passed':'private';if(status==='pending')notify('showcase','展示申请待审核',item.title,[reviewer],{type:'showcase',id:item.id});});
+    if(!c.showcases.length)BASE.showcase.forEach((r,i)=>{const s=directory.find(s=>s.name===r.own)||directory.find(s=>s.id===(i%2?'ent1':'creator1')),team=teamSubjects.find(t=>t.id===s.id),work=team?SUP_HOME[team.teamId]?.works[i%SUP_HOME[team.teamId].works.length]:null,status=r.st==='on'?'published':r.st==='review'?'pending':'withdrawn';const item={id:'SHOW-2026-'+i,subjectId:s.id,role:s.role,owner:s.name,title:work?.t||r.t,sourceKind:work?'work':'historical',sourceKey:work?'work:'+work.id:'historical:'+i,workId:work?.id,profileId:team?.teamId,photo:work?.photo||xhPhotoFor(r.t),status,consent:true,note:'历史作品展示申请',at:stamp(),rules:activeRuleSnapshot(),history:[{at:stamp(),by:'系统',text:'展示申请：'+status}],reviewedBy:status==='published'?'平台运营':'',reviewNote:status==='published'?'审核通过':'',reviewedAt:status==='published'?stamp():''};c.showcases.push(item);if(work)work.st=status==='pending'?'review':status==='published'?'passed':'private';if(status==='pending')notify('showcase','展示申请待审核',item.title,[reviewer],{type:'showcase',id:item.id});});
     // 原首页已归档案例的仿真授权，使用与新申请相同的公开状态。
     const example=orders().find(x=>x.no==='MTG-2026-010'&&x.stage===10&&x.audit===5);
     if(example&&!c.showcases.some(r=>r.orderNo===example.no)){
@@ -13271,8 +13270,8 @@ body.auth-mode .auth-wrap .grid{width:100%}
     go('ops',page);
   };
   window.PG_ops_ops_users=()=>pageHead(modOf('ops'),pageOf('ops','ops-users'))
-    +opsPanelTabs('ops-users','opsSubjectTab',[['accounts','用户管理'],['channels','渠道账号']])
-    +(S.opsSubjectTab==='channels'?opsChannelReviews():userManagement());
+    +opsPanelTabs('ops-users','opsSubjectTab',[['accounts','用户管理'],['certs','主体认证记录'],['channels','渠道账号']])
+    +(S.opsSubjectTab==='channels'?opsChannelReviews():S.opsSubjectTab==='certs'?certRecords():userManagement());
   window.PG_ops_ops_orders=()=>pageHead(modOf('ops'),pageOf('ops','ops-orders'))
     +opsPanelTabs('ops-orders','opsOrderTab',[['orders','全部商单'],['disputes','争议处置']])
     +(S.opsOrderTab==='disputes'?disputeRows(true):listPage(false));
@@ -13291,7 +13290,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.PG_ops_dashboard=()=>{
     const state=completeState();
     const pending=[
-
+      ['主体认证待审',certLog.filter(pendingCert).length,'certQueue()'],
       ['渠道待核验',channels().filter(a=>a.st==='review').length,"go('ops','channel-reviews')"],
       ['外部视频待审',S.extVideos.filter(v=>v.st==='pending').length,"closureReviewTab('pending');go('ops','ops-audit')"],
       ['作品展示待审',state.showcases.filter(r=>r.status==='pending').length,"closureReviewTab('pending');go('ops','ops-audit')"],
@@ -13314,10 +13313,10 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.closureRevokeFilm=id=>{const g=(completeState().filmLicenses||[]).find(g=>g.id===id);if(!xhCanIssue()||!g||g.fromId!==subjectId()||g.status!=='active')return deny('无权撤销此授权');g.status='revoked';g.revokedAt=stamp();const to=directory.find(s=>s.id===g.toId);notify('order','成片使用授权已撤销',g.title+'；停止新的投放使用，历史发布记录保留',[actorRecipient(g.toId,to.role)],{type:'film',id:g.id});render();};
 
   // 本地交互原型。账号、验证码、登录记录仅在本页会话内有效。
-  const identities={gov:['政府','查看项目进度和投放情况'],ent:['企业','发单、承制与登记投放'],media:['融媒体','管理渠道和执行投放'],creator:['个人创作者','维护报价和回填发布数据']};
+  const identities={ent:['企业','发单、承制与登记投放'],media:['融媒体','管理渠道和执行投放'],creator:['个人创作者','维护报价和回填发布数据']};
   for(const [id,[n,sub]] of Object.entries(identities))Object.assign(roleOf(id),{n,tag:n,sub});
-  const demos=['gov','ent','media','creator','ops'].map((role,i)=>({
-    role,id:xhDefaultSubject(role),phone:'1380000000'+(i+1),name:['gov001','company01','media01','artist01','admin01'][i],logs:[],demo:true
+  const demos=['ent','media','creator','ops'].map((role,i)=>({
+    role,id:xhDefaultSubject(role),phone:'1380000000'+(i+2),name:['company01','media01','artist01','admin01'][i],logs:[],demo:true
   }));
   const users=demos.slice(),codes=new Map(),limits=new Map();
   let accountFilter={};
@@ -13375,8 +13374,8 @@ body.auth-mode .auth-wrap .grid{width:100%}
       <label>注册起始日期<input class="inp" type="date" name="from" value="${f.from||''}"></label>
       <label>注册截止日期<input class="inp" type="date" name="to" value="${f.to||''}"></label>
       <div class="wf-actions"><button class="btn primary" type="submit">查询</button>${btn('重置','umQuery()')}</div></form>`;
-    return card('用户列表 · '+rows.length,filters+(rows.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>登录账号 / 用户名称</th><th>绑定手机号</th><th>业务身份</th><th>注册时间</th><th>最近登录时间</th><th>账号状态</th><th>操作</th></tr></thead><tbody>${rows.map(u=>`<tr>
-      <td><b>${esc(u.name)}</b><div class="wf-hint">${esc(subjectLabel(u.id))}</div></td><td>${masked(u)}</td><td>${roleOf(u.role).n}</td><td>${u.created}</td><td>${lastLogin(u)}</td><td>${statusChip(u)}</td>
+    return card('用户列表 · '+rows.length,filters+(rows.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>登录账号 / 用户名称</th><th>绑定手机号</th><th>业务身份</th><th>注册时间</th><th>最近登录时间</th><th>账号状态</th><th>主体认证</th><th>操作</th></tr></thead><tbody>${rows.map(u=>`<tr>
+      <td><b>${esc(u.name)}</b><div class="wf-hint">${esc(subjectLabel(u.id))}</div></td><td>${masked(u)}</td><td>${roleOf(u.role).n}</td><td>${u.created}</td><td>${lastLogin(u)}</td><td>${statusChip(u)}</td><td>${certLabel(u)}</td>
       <td><div class="wf-actions">${btn('详情',`umDetail('${u.id}')`)}${btn(u.disabled?'启用':'禁用',`umConfirm('${u.id}')`)}</div></td></tr>`).join('')}</tbody></table></div>`:empty('没有符合筛选条件的用户')));
   }
   window.umQuery=form=>{
@@ -13389,7 +13388,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
     const u=operatorAccount(id);if(!u)return;
     S.opsSubjectTab='accounts';
     const groups=accountBusiness(u);
-    const info=kvRows([['用户 ID',esc(id)],['登录账号',esc(u.name)],['用户名称',esc(subjectLabel(id))],['绑定手机号',masked(u)],['业务身份',roleOf(u.role).n],['注册时间',u.created],['账号状态',statusChip(u)]]);
+    const info=kvRows([['用户 ID',esc(id)],['登录账号',esc(u.name)],['用户名称',esc(subjectLabel(id))],['绑定手机号',masked(u)],['业务身份',roleOf(u.role).n],['注册时间',u.created],['账号状态',statusChip(u)],['主体认证',certLabel(u)]]);
     const overview=groups.map(([title,items],i)=>`<button type="button" aria-pressed="${tab===i}" onclick="umDetail('${id}',${i})">${title}<b>${items.length}</b></button>`).join('');
     const related=tab<0?'':`<h4>${groups[tab][0]}记录</h4>`+(groups[tab][1].map(x=>{
       const tradeRow=tab<2;
@@ -13433,10 +13432,10 @@ body.auth-mode .auth-wrap .grid{width:100%}
   accountMod.pages=accountMod.pages.filter(p=>p.id!=='kyc');
   pageOf('account','security').n='账号与安全';
   pageOf('ops','ops-users').n='账号与渠道';
-  addPage('trade','monitor','项目监管',['gov'],'查看关联项目');
-  const home=r=>r==='ops'?['ops','dashboard']:r==='gov'?['trade','monitor']:r==='ent'?['trade','my-orders']:['preheat','hall'];
+  delete pageOf('account','security').sub;
+  const home=r=>r==='ops'?['ops','dashboard']:limited()?['portal','home']:r==='ent'?['trade','my-orders']:['preheat','hall'];
   window.xhCanIssue=window.xhDemandMode=window.xhSupplyMode=()=>S.role==='ent';
-  window.kycOK=()=>true;
+  window.kycOK=()=>!!user?.verified;window.kycState=()=>kycOK()?'done':'none';
   const originalView=window.canView;
   const seedIdentity=window.xhSubjectId,seedHome=window.homeOwnerId;
   window.xhSubjectId=()=>user?.role===S.role?user.id:seedIdentity();
@@ -13444,19 +13443,265 @@ body.auth-mode .auth-wrap .grid{width:100%}
   window.canView=(m,p)=>{
     if(!p||!m)return false;
     if(m.id==='account'&&p.id==='creator-home'&&user&&!user.demo)return false;
-    if(m.id==='trade'&&['gov','media','creator'].includes(S.role))return S.role==='gov'&&p.id==='monitor';
+    if(limited()){
+      if(m.id==='account')return p.id==='security';
+      return ['portal','brand'].includes(m.id)&&originalView(m,p);
+    }
+    if(m.id==='trade'&&['media','creator'].includes(S.role))return false;
     if(m.id==='audit'&&S.role!=='ent'&&S.role!=='ops')return false;
     if(m.id==='preheat'){
-      if(S.role==='gov')return false;
       if(['create','licenses'].includes(p.id)&&S.role!=='ent')return false;
       if(['channels','quotes','publish'].includes(p.id))return PH_TAKER.includes(S.role);
     }
     return originalView(m,p);
   };
-  window.PG_trade_monitor=()=>pageHead(trade,pageOf('trade','monitor'))+
-    card('关联项目',orders().filter(ownerParty).map(x=>`<details style="padding:16px;border-bottom:1px solid var(--line2)"><summary style="cursor:pointer"><b>${esc(x.title)}</b>　${esc(ORDER_STEPS[x.stage]?.n||'')} · ${lifeNames[x.lifecycle||'active']}</summary><p>${esc(x.no)}　承制方　${esc(x.supplier||'暂未定标')}</p>${versions(x)}${history(x)}</details>`).join('')||empty('暂无关联项目'))+
-    card('投放进度',PREHEAT_TASKS.filter(t=>t.ownerId===subjectId()).map(t=>`<details style="padding:16px"><summary>${esc(t.drama)} · ${taskLive(t)?pst[t.st][1]:'已取消'}</summary>${pubsTable(t)}</details>`).join('')||empty('暂无关联投放'));
   const masked=u=>u.phone.slice(0,3)+'****'+u.phone.slice(-4);
+  // 有登录会话但未通过主体核验时，业务层使用访客身份。
+  const limited=()=>!!user&&user.role!=='ops'&&!user.verified;
+  const certLabel=u=>u.verified?'已认证':u.cert?.result||'未认证';
+  const certLog=[];
+  const proofFiles=new Map();
+  const pendingCert=c=>c?.result==='待审核';
+  const proofTitle=personal=>personal?'个人创作者声明书':'机构账号授权书';
+  function saveProofFile(file,name){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  window.proofTemplate=()=>{
+    if(!limited())return;
+    const kind=certKind(user),personal=kind==='个人',title=proofTitle(personal);
+    const fields=personal?['创作者姓名','平台登录账号','公开作品名称或主页（选填）']:['单位全称','统一社会信用代码','法定代表人或负责人','被授权人姓名及职务','平台登录账号','授权期限'];
+    const statement=personal?'本人确认上述账号由本人使用，提交的身份信息和证明材料真实、准确。本人对在平台开展的创作与发布活动负责，并同意平台核对本次申请材料。':'本单位授权上述人员使用所列账号，代表本单位在星火起源平台办理主体认证并开展本账号权限范围内的业务。本单位确认所提交资料真实、准确。授权变更或终止时，本单位将及时通知平台。';
+    const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>${title}</title>
+      <style>@page{size:A4;margin:22mm}body{max-width:165mm;margin:32px auto;padding:0 20px;color:#162944;font:15px/1.9 "Microsoft YaHei",sans-serif}
+      header{font-weight:bold;color:#275ac3;border-bottom:2px solid;padding-bottom:12px}h1{text-align:center;font-size:26px;margin:24px 0}
+      section{display:grid;grid-template-columns:170px 1fr;border-bottom:1px solid #adb9c9;min-height:48px;align-items:center}
+      section span{padding:6px;min-height:30px;overflow-wrap:anywhere;background:#f3f7fc}footer{text-align:right;margin-top:56px;line-height:3}
+      aside{font-size:13px;color:#365385;margin:16px 0}button{padding:9px 18px;background:#2153c5;color:white;border:0;border-radius:6px;cursor:pointer}
+      @media print{body{margin:0;padding:0}aside{display:none}section span{background:white}}</style>
+      <header>星火起源平台　/　${roleOf(user.role).n} · ${kind}</header><h1>${title}</h1>
+      <aside>点击浅色区域填写，打印后${personal?'签名':'签字并加盖单位公章'}。　<button onclick="window.print()">打印或另存为 PDF</button></aside>
+      ${fields.map(l=>`<section><b>${l}</b><span contenteditable="plaintext-only">${l==='平台登录账号'?esc(user.name):''}</span></section>`).join('')}
+      <p>${statement}</p><footer>${personal?'本人签名':'被授权人签名'}　____________________<br>${personal?'':'单位盖章　____________________<br>'}日期　______ 年 ____ 月 ____ 日</footer></html>`;
+    saveProofFile(new Blob([html],{type:'text/html;charset=utf-8'}),title+'.html');
+  };
+  function proofInput(personal,agency){
+    return `<section class="verifyWide proofUpload"><div class="verifySummary"><b>证明材料 *</b>${link('下载《'+proofTitle(personal)+'》模板','proofTemplate()')}</div>
+      <p>${personal?'请上传本人签名的声明书。':'请上传盖章授权书，可附'+(agency?'事业单位法人证书':'营业执照')+'。'}</p>
+      <input id="proofPick" aria-label="上传证明材料" type="file" multiple required accept=".png,.jpg,.jpeg,.pdf" onchange="proofValidate(this)">
+      <div class="wf-hint">模板可用浏览器填写、打印或另存为 PDF。上传 PDF、JPG 或 PNG，最多 3 个文件，每个不超过 10 MB。</div></section>`;
+  }
+  window.proofValidate=input=>{
+    const list=[...input.files];
+    const reason=!list.length?'请上传证明材料':list.length>3?'最多上传 3 个文件':list.some(f=>!f.size||f.size>10485760)?'文件不能为空或超过 10 MB':list.some(f=>!(/\.pdf$/i.test(f.name)&&f.type==='application/pdf'||/\.png$/i.test(f.name)&&f.type==='image/png'||/\.jpe?g$/i.test(f.name)&&f.type==='image/jpeg'))?'请上传 PDF、JPG 或 PNG 文件':'';
+    input.setCustomValidity(reason);err(reason);return !!list.length&&!reason;
+  };
+  function proofRows(c){
+    if(!c?.count)return '';
+    const files=proofFiles.get(c.no);
+    if(!files)return '<p class="wf-hint">材料未加载，请保持提交页面打开后重新查看。</p>';
+    return files.map((file,i)=>`<div class="umRow"><span style="overflow-wrap:anywhere">${esc(file.name)} · ${Math.ceil(file.size/1024)} KB</span>${link('下载查看',`proofDownload('${c.no}',${i})`)}</div>`).join('');
+  }
+  window.proofDownload=(no,i)=>{
+    if(!user||user.role!=='ops'&&user.cert?.no!==no)return;
+    const f=proofFiles.get(no)?.[i];if(f)saveProofFile(f,f.name);
+  };
+  window.certQueue=()=>{certFilter={result:'待审核'};opsPanelGo('ops-users','certs')};
+  function updateCertAccount(c){
+    const u=users.find(x=>x.cert?.no===c.no);if(!u)return;
+    u.verified=c.result==='通过';
+    if(u.verified){
+      const subject=directory.find(x=>x.id===u.id);
+      if(subject&&!u.demo)subject.name=u.role==='creator'?u.name:c.subject;
+    }
+    if(user===u){
+      S.role=u.verified?u.role:'visitor';syncEntNav();
+      if(!editing)renderAll();else renderRoleSwitch();
+      toast(u.verified?'平台审核通过，业务权限已开通':'主体认证已驳回，请在账号与安全查看原因');
+    }
+  }
+  window.certDecision=(no,pass)=>{
+    const c=certLog.find(x=>x.no===no);
+    if(user?.role!=='ops'||!pendingCert(c)||$('proofOpinion')?.dataset.no!==no)return;
+    const note=$('proofOpinion').value.trim();
+    if(!pass&&!note){$('proofError').textContent='请填写驳回原因';$('proofOpinion').focus();return}
+    if(!c.count||proofFiles.get(no)?.length!==c.count)return toast('请先加载证明材料');
+    const decision={result:pass?'通过':'已驳回',by:user.name,reviewed:stamp(),opinion:note||'材料核对无误'};
+    if(c.local){
+      finishReview(c,decision);
+    }else{
+      certBus?.postMessage({kind:'review-request',no,decision});
+      toast('正在提交审核结果');
+    }
+  };
+  function finishReview(c,decision){
+    if(!pendingCert(c))return;
+    Object.assign(c,decision);updateCertAccount(c);
+    shareRecords([c]);refreshReview(c);
+  }
+  function refreshReview(c){
+    if(user?.role!=='ops')return;
+    if($('proofOpinion')?.dataset.no===c.no){closeModal();toast('审核结果已更新')}
+    if(S.mod==='ops'&&['dashboard','ops-users'].includes(S.page))render();
+  }
+  const reviewWindow=crypto.randomUUID();
+  const certBus=accountBus;
+  function shareRecords(entries){
+    if(entries.length)certBus?.postMessage({kind:'certifications',entries:entries.map(({local,...record})=>record)});
+  }
+  if(certBus)certBus.addEventListener('message',({data})=>{
+    if(!data)return;
+    if(data.kind==='request-certifications')return shareRecords(certLog.filter(c=>c.local));
+    const c=certLog.find(x=>x.no===data.no);
+    if(data.kind==='proof-request'&&c?.local&&proofFiles.has(c.no)){
+      certBus.postMessage({kind:'proof-data',to:data.from,no:c.no,files:proofFiles.get(c.no)});return;
+    }
+    if(data.kind==='review-request'&&c?.local){
+      const d=data.decision;
+      if(!pendingCert(c))return shareRecords([c]);
+      if(d?.by===demos[3].name&&['通过','已驳回'].includes(d.result)&&typeof d.opinion==='string'&&d.opinion.trim()&&d.opinion.length<=300)
+        finishReview(c,{result:d.result,by:d.by,opinion:d.opinion,reviewed:stamp()});
+      return;
+    }
+    if(user?.role!=='ops')return;
+    if(data.kind==='proof-data'&&data.to===reviewWindow&&c&&Array.isArray(data.files)&&data.files.length===c.count&&data.files.every(f=>f instanceof File)){
+      proofFiles.set(c.no,data.files);
+      if($('proofList')?.dataset.no===c.no)$('proofList').innerHTML=proofRows(c);
+      return;
+    }
+    if(data.kind!=='certifications'||!Array.isArray(data.entries))return;
+    for(const item of data.entries){
+      if(!item||!/^IDV[0-9A-F]{12}$/.test(item.no)||!Object.hasOwn(identities,item.role))continue;
+      const keys=['no','at','account','role','phone','kind','subject','credit','method','result','note','person'];
+      if(!keys.every(k=>typeof item[k]==='string'&&item[k].length<120&&!/[<>&"']/.test(item[k])))continue;
+      const old=certLog.find(x=>x.no===item.no);
+      if(old&&(!pendingCert(old)||old.local||pendingCert(item)))continue;
+      const copy=Object.fromEntries(keys.map(k=>[k,item[k]]));
+      copy.count=Number.isInteger(item.count)&&item.count<=3?item.count:0;
+      for(const k of ['opinion','by','reviewed'])copy[k]=String(item[k]||'').slice(0,300);
+      if(old){Object.assign(old,copy);refreshReview(old)}else certLog.unshift(copy);
+    }
+    certLog.sort((a,b)=>b.at.localeCompare(a.at));
+    if(S.mod==='ops'&&(S.page==='dashboard'||S.page==='ops-users'&&S.opsSubjectTab==='certs'&&!document.activeElement?.closest('.umFilters')))render();
+  });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  let certFilter={},certOrg='企业';
+  const certKind=u=>u.role==='creator'?'个人':u.role==='media'?certOrg:'企业';
+  const certMethod=kind=>kind==='个人'?'手机号三要素':'企业三要素';
+  function logCheck(u,info,files=[]){
+    const entry={no:'IDV'+(info.at?String(certLog.length+1).padStart(6,'0'):crypto.randomUUID().slice(-12).toUpperCase()),at:stamp(),account:u.name,role:u.role,phone:u.role==='creator'?masked(u):'',...info};
+    if(files.length){entry.count=files.length;proofFiles.set(entry.no,files)}
+    if(!info.at){entry.local=true;shareRecords([entry])}
+    certLog.unshift(entry);u.cert=entry;u.verified=entry.result==='通过';
+  }
+  for(const u of demos.filter(x=>x.role!=='ops')){
+    const kind=u.role==='media'?'事业单位':u.role==='creator'?'个人':'企业';
+    const person=kind==='个人';
+    logCheck(u,{kind,subject:person?'陈*':subjectLabel(u.id),credit:person?'':'—',method:certMethod(kind),at:u.created,result:'通过',note:'核验要素一致',person:person?'陈*':'李*'});
+  }
+  function certPanel(){
+    const c=user.cert;
+    const description=user.verified?'已开通'+roleOf(user.role).n+'业务权限。':pendingCert(c)?'三要素核验通过，证明材料待平台审核。审核通过后将开通业务权限。':'可浏览门户、品牌展示和公开商单。三要素核验及平台审核通过后可办理业务。';
+    return card('主体认证',`<div class="verifySummary"><div><span class="chip ${user.verified?'g':'gray'}">${certLabel(user)}</span>　<b>${roleOf(user.role).n}</b>
+      <p>${description}</p></div>${user.verified||pendingCert(c)?'':btn(c?'重新提交':'开始认证','certOpen()',true)}</div>`+
+      (c?kvRows([['认证主体',esc(c.subject)],['核验方式',c.method],['提交时间',c.at],['核验结果',c.note],...(c.reviewed?[['审核时间',esc(c.reviewed)],[c.result==='已驳回'?'驳回原因':'审核意见',esc(c.opinion)]]:[])])+proofRows(c):''));
+  }
+  window.certOpen=()=>{
+    if(!limited()||pendingCert(user.cert))return;
+    editing='';certOrg=user.role==='media'?'事业单位':'企业';
+    codes.clear();render();certDialog();
+  };
+  window.certChoice=(key,v)=>{
+    if(!limited())return;
+    if(key!=='org'||!['企业','事业单位'].includes(v))return;certOrg=v;
+    certDialog();
+  };
+  function certDialog(){
+    const kind=certKind(user),personal=kind==='个人',agency=kind==='事业单位';
+
+    const field=(id,l,max=80)=>`<label>${l}<input class="inp" id="vc${id}" autocomplete="off" maxlength="${max}" required placeholder="请输入${l}"></label>`;
+    const choice=(title,key,list,v)=>`<label>${title}<select class="inp" onchange="certChoice('${key}',this.value)">${optionList(list.map(x=>[x,x]),v)}</select></label>`;
+    const form=`<form id="verifyForm" class="verifyForm" onsubmit="event.preventDefault();certSubmit()">
+      ${user.role==='media'?choice('机构性质','org',['事业单位','企业'],kind):''}
+      ${personal?field('Name','真实姓名',30)+field('Id','身份证号码',18):field('Org',agency?'事业单位全称':'企业全称')+field('Credit','统一社会信用代码',18)+field('Legal',agency?'法定代表人或负责人姓名':'法定代表人姓名',30)}
+      ${personal?'<div class="verifyWide">'+sms('Old','绑定手机号 '+masked(user))+'</div>':''}
+      ${proofInput(personal,agency)}
+      <label class="verifyWide verifyConsent"><input type="checkbox" id="vcAgree" required>我同意核验上述信息</label>
+
+
+
+      <div id="axError" role="alert" class="verifyWide"></div>
+      <div class="verifyWide wf-actions">${btn('取消','closeModal()')}<button type="submit" class="btn primary">提交平台审核</button></div>
+    </form>`;
+    confirmDialog({title:roleOf(user.role).n+'主体认证',sub:certMethod(kind),body:form,layout:'center',closeButton:true,acts:[]});
+    for(const [key,value] of Object.entries(fixture()))$('vc'+key).value=value;
+    if(!personal)return;tickCodes();
+    const sent=codes.get(purpose('Old'));if(sent&&Date.now()-sent.sent<60000)$('axCodeOld').value=sent.code;
+  }
+  function fixture(){
+    const tail=user.id.replace(/[^a-z0-9]/gi,'').slice(-6).padStart(6,'0').toUpperCase();
+    if(certKind(user)==='个人')return {Name:'陈宁',Id:'TEST00000000'+user.phone.slice(-6)};
+    return {Org:(certKind(user)==='事业单位'?'星河融媒体中心':'星河影像有限公司')+'（'+tail+'）',Credit:'TEST00000000'+tail,Legal:'林一'};
+  }
+  window.certSubmit=()=>{
+    const f=$('verifyForm');if(!limited()||pendingCert(user.cert)||!f||!proofValidate($('proofPick'))||!f.reportValidity())return;
+    const kind=certKind(user),personal=kind==='个人';
+    if(personal&&!check('Old'))return;
+    const sample=fixture(),v=k=>$('vc'+k)?.value.trim();
+    const keys=Object.keys(sample);
+    if(keys.some(k=>!v(k)))return err('请完整填写核验信息');
+    const mismatch=keys.find(k=>v(k)!==sample[k]);
+    const note=!mismatch?'核验要素一致':(['Org','Credit','Legal'].includes(mismatch)?'机构登记信息不一致':'个人身份信息不一致')+'，请核对后重试';
+    const who=v('Name')||v('Legal'),person=mismatch?'已脱敏':who.slice(0,1)+'*';
+    logCheck(user,{kind,credit:personal||mismatch?'—':v('Credit').slice(0,4)+'**********'+v('Credit').slice(-4),person,subject:personal?person:mismatch?'待核实机构':v('Org'),method:certMethod(kind),result:mismatch?'未通过':'待审核',note},mismatch?[]:[...$('proofPick').files]);
+    codes.clear();f.reset();closeModal();
+
+
+
+
+
+    renderAll();toast(mismatch?note:'三要素核验通过，已提交平台审核');
+  };
+  window.certSearch=f=>{if(user?.role!=='ops')return;certFilter=f?Object.fromEntries(new FormData(f)):{};render()};
+  function certRecords(){
+    if(user?.role!=='ops')return '';
+    const f=certFilter,q=(f.q||'').trim().toLowerCase();
+    const rows=certLog.filter(c=>(!q||[c.no,c.subject,c.account].some(s=>s.toLowerCase().includes(q)))&&(!f.role||c.role===f.role)&&(!f.result||c.result===f.result));
+    return card('主体认证记录 · '+rows.length,`<form class="umFilters" onsubmit="event.preventDefault();certSearch(this)">
+      <label>关键词<input class="inp" name="q" value="${esc(f.q||'')}" placeholder="核验编号、登录账号、主体名称"></label>
+      <label>业务身份<select class="inp" name="role">${optionList([['','全部身份'],...Object.entries(identities).map(([k,[n]])=>[k,n])],f.role||'')}</select></label>
+      <label>认证状态<select class="inp" name="result">${optionList([['','全部状态'],['待审核','待审核'],['已驳回','已驳回'],['通过','通过'],['未通过','核验未通过'],['已失效','已失效']],f.result||'')}</select></label>
+      <div class="wf-actions"><button class="btn primary">查询</button>${btn('重置','certSearch()')}</div></form>`+
+      (rows.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>核验编号</th><th>登录账号</th><th>业务身份</th><th>认证主体</th><th>核验方式</th><th>认证状态</th><th>提交时间</th><th>操作</th></tr></thead><tbody>${rows.map(c=>`<tr><td>${c.no}</td><td>${esc(c.account)}</td><td>${roleOf(c.role).n}</td><td>${esc(c.subject)}<div class="wf-hint">${c.kind}</div></td><td>${c.method}</td><td><span class="chip ${c.result==='通过'?'g':'a'}">${c.result}</span></td><td>${c.at}</td><td>${btn(pendingCert(c)?'审核':'详情',`certInfo('${c.no}')`)}</td></tr>`).join('')}</tbody></table></div>`:empty('暂无符合条件的认证记录')));
+  }
+  window.certInfo=no=>{
+    const c=certLog.find(r=>r.no===no);if(!c||user?.role!=='ops')return;
+    const pending=pendingCert(c);
+    if(c.count&&!proofFiles.has(no))certBus?.postMessage({kind:'proof-request',no,from:reviewWindow});
+    const body=kvRows([['登录账号',esc(c.account)],['业务身份',roleOf(c.role).n],['主体性质',c.kind],['主体名称',esc(c.subject)],...(c.kind==='个人'?[['核验手机号',esc(c.phone)]]:[['统一社会信用代码',esc(c.credit)],[c.kind==='事业单位'?'法定代表人或负责人':'法定代表人',esc(c.person)]]),['核验方式',c.method],['核验时间',c.at],['结果',c.result],['说明',c.note]])
+      +(c.reviewed?kvRows([['审核人',esc(c.by)],['审核时间',esc(c.reviewed)],['审核意见',esc(c.opinion)]]):'')
+      +(c.count?'<h4 style="margin-top:18px">证明材料</h4><div id="proofList" data-no="'+no+'">'+proofRows(c)+'</div>':'')
+      +(pending?'<label for="proofOpinion" style="display:block;margin-top:20px">审核意见（驳回时必填）</label><textarea id="proofOpinion" data-no="'+no+'" maxlength="300" rows="3" class="inp" style="height:auto;width:100%;margin-top:8px" placeholder="请核对材料中的主体、签名或印章"></textarea><div id="proofError" role="alert" style="color:#b42318"></div>':'');
+    confirmDialog({title:pending?'主体认证审核':'主体认证详情',sub:c.no,closeButton:true,body,acts:[{n:'关闭',f:'closeModal()'},...(pending?[{n:'驳回',f:"certDecision('"+no+"',false)"},{n:'审核通过',f:"certDecision('"+no+"',true)",primary:true}]:[])]});
+  };
+
   const link=(label,js)=>`<button class="axLink" type="button" onclick="${js}">${label}</button>`;
   const change=(label,k)=>link(label,`axMode('${k}')`);
   const input=(id,label,type='text',v='',hint='')=>`<div><label for="ax${id}">${label}</label><div class="axLine"><input class="inp" id="ax${id}" type="${type}" value="${esc(v)}" placeholder="${esc(hint||label)}" autocomplete="${type==='password'?'new-password':'off'}" required>${type==='password'?link('显示',"axEye(this)") : ''}</div></div>`;
@@ -13481,18 +13726,23 @@ body.auth-mode .auth-wrap .grid{width:100%}
     const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
     codes.set(key,{sent:Date.now(),code});$('axCode'+s).value=code;tickCodes();err('');toast('验证码 5 分钟内有效');
   };
-  function signIn(u,how){
+  function signIn(u,how,verifyNow=false){
     if(u.disabled){u.logs.unshift([stamp(),how,'已禁用']);codes.clear();tickCodes();return err('账号已禁用，请联系平台运营')}
-    version++;user=u;editing='';phoneHint='';draft=null;codes.clear();
-    u.logs.unshift([stamp(),how,'成功']);S.role=u.role;S.roleMenu=false;S.osLedger={};S.workflowDraft={};S.hqKw='';S.msgFilter='all';
+    version++;user=u;editing='';phoneHint='';draft=null;codes.clear();if(u.role==='ops')certBus?.postMessage({kind:'request-certifications'});
+    u.logs.unshift([stamp(),how,'成功']);S.role=limited()?'visitor':u.role;S.roleMenu=false;S.osLedger={};S.workflowDraft={};S.hqKw='';S.msgFilter='all';
     S.entSubject=u.role==='ent'?u.id:'ent1';S.mediaSubject=u.role==='media'?u.id:'media1';S.creatorSubject=u.role==='creator'?u.id:'creator1';
-    mode='sms';closeModal();go(...home(u.role));
+    mode='sms';closeModal();
+    if(verifyNow&&limited()){
+      go('account','security');
+      certOpen();
+      toast('注册成功，可继续认证或稍后办理');
+    }else go(...home(u.role));
   }
   window.axOut=()=>{
     version++;mode=user?.role==='ops'?'ops':'sms';editing='';user=null;draft=null;codes.clear();phoneHint='';
     S.role='visitor';S.cslOn=false;S.roleMenu=false;closeModal();openLogin(mode==='ops');
   };
-  window.axSubmit=async f=>{
+  window.axSubmit=async (f,submitter)=>{
     const button=f.querySelector('[type=submit]'),n=val('Name').trim(),number=val('Phone').trim(),p=val('Pass'),rev=version;
     if(button.disabled)return;
     button.disabled=true;
@@ -13503,18 +13753,25 @@ body.auth-mode .auth-wrap .grid{width:100%}
         if(editing==='phone'){
           if(found)return err('该手机号已绑定账号，请更换号码');
           if(!check())return;
+          if((user.verified||pendingCert(user.cert))&&user.role==='creator'){
+            const c=user.cert;
+            if(pendingCert(c)){c.result='已失效';c.note='绑定手机号已更换，请重新认证';shareRecords([c])}
+            else
+            logCheck(user,{kind:c.kind,subject:c.subject,credit:c.credit,person:c.person,method:c.method,result:'已失效',note:'绑定手机号已更换，请重新认证'});
+            S.role='visitor';S.drill='';S.page='security';
+          }
           user.phone=number;
         }else{
           if(!validPW())return;
           await setPassword(user,p);
         }
-        codes.clear();editing='';render();toast('保存成功');return;
+        codes.clear();editing='';renderAll();toast('保存成功');return;
       }
       if(mode==='pick'){
         const role=f.elements.kind.value;
         if(!draft||!identities[role])return;
         const u={...draft,role,id:'local-'+crypto.randomUUID(),logs:[],operations:[],created:stamp(),disabled:false};
-        directory.push({id:u.id,role,name:u.name});users.push(u);signIn(u,'注册');return;
+        directory.push({id:u.id,role,name:u.name});users.push(u);signIn(u,'注册',submitter?.value==='verify');return;
       }
       if(mode==='pwd'||mode==='ops'){
         if(!noSpaces(p))return;
@@ -13555,25 +13812,46 @@ body.auth-mode .auth-wrap .grid{width:100%}
     }catch(e){console.error(e);err('操作未完成，请检查浏览器环境后重试')}finally{button.disabled=false}
   };
   window.axEdit=k=>{codes.clear();editing=k;version++;render();tickCodes()};
-  const accountRows=()=>kvRows([['业务身份',roleOf(S.role).n],['登录账号',esc(user.name)],['绑定手机',masked(user)]]);
+  const accountRows=()=>kvRows([['业务身份',roleOf(user.role).n],['登录账号',esc(user.name)],['绑定手机',masked(user)]]);
   window.PG_account_profile=()=>pageHead(accountMod,pageOf('account','profile'))+card('我的资料',accountRows()+btn('账号与安全',"go('account','security')"));
   window.PG_account_security=()=>pageHead(accountMod,pageOf('account','security'))+
     card('账号信息',accountRows()+'<div class="wf-actions">'+btn('修改密码',"axEdit('pass')")+btn('更换手机号',"axEdit('phone')")+btn('退出登录','axOut()')+'</div>')+
-    (editing?card(editing==='phone'?'更换手机号':'修改密码','<form class="axForm" onsubmit="event.preventDefault();axSubmit(this)">'+sms('Old','原手机号 '+masked(user))+(editing==='phone'?phone()+sms('','新号码验证码'):pw())+link('取消',"axEdit('')")+formEnd('保存')):'');
+    certPanel()+(editing?card(editing==='phone'?'更换手机号':'修改密码','<form class="axForm" onsubmit="event.preventDefault();axSubmit(this)">'+sms('Old','原手机号 '+masked(user))+(editing==='phone'?(user.role==='creator'&&(user.verified||pendingCert(user.cert))?'<p class="wf-hint">更换手机号后需重新完成主体认证。</p>':'')+phone()+sms('','新号码验证码'):pw())+link('取消',"axEdit('')")+formEnd('保存')):'');
   window.renderRoleSwitch=()=>{
     $('roleSw').innerHTML=frontPreviewToken?'':!user?(S.mod==='account'?'':btn('登录 / 注册',"go('account','login');axMode('sms')")):
       `<button class="role-btn" onclick="toggleRoleMenu()"><span class="av" style="background:#2357cd;color:white">${roleOf(user.role).n[0]}</span><span class="inf"><b>${roleOf(user.role).n}</b><span>${esc(user.name)}</span></span>⌄</button><div class="role-menu ${S.roleMenu?'open':''}">${user.role!=='ops'?link('账号与安全',"S.roleMenu=false;go('account','security')"):''}${link('退出登录','axOut()')}</div>`;
   };
   window.enterAs=window.setRole=window.lgEnter=id=>{if(frontPreviewToken)return;if(user)axOut();openLogin(id==='ops')};
+  const baseAccessGo=window.go,baseAccessHash=window.applyHash;
+  window.go=window.goSync=window.drill=(m,p)=>{
+    if(limited()&&(!['portal','brand'].includes(m)&&!(m==='account'&&p==='security')||!canView(modOf(m),pageOf(m,p)))){
+      toast('请在账号与安全中完成主体认证');return baseAccessGo('account','security');
+    }
+    return baseAccessGo(m,p);
+  };
+  window.applyHash=()=>{
+    if(limited()){
+      const [m,p]=hashParts(),module=MODULES.find(x=>x.id===m);
+      if(!module||!canView(module,module.pages.find(x=>x.id===p)))window.history.replaceState(null,'','#/account/security');
+    }
+    return baseAccessHash();
+  };
   const userRoute=window.route;
   window.route=function(){
     if(S.mod!=='account'||(S.drill||S.page)!=='security')editing='';
     if(S.mod!=='account'||S.page!=='login'){draft=null;if(mode==='pick'||mode==='ops')mode='sms'}
     userRoute();
     const panel=$('main');
-    if(S.role==='gov'){
-      const tab=panel.querySelector('.sn[onclick*="trade"]');
-      if(tab)tab.textContent='项目监管';
+
+    if(limited()){
+      const badge=panel.querySelector('.site-nav-in .chip');
+      if(badge)badge.textContent=roleOf(user.role).n+' · 未认证';
+      panel.querySelectorAll('[onclick]').forEach(el=>{
+        const action=el.getAttribute('onclick');
+        if(/go\('account','login'\)|lgEnter\(/.test(action)){
+          el.textContent='账号与安全';el.setAttribute('onclick',"go('account','security')");
+        }
+      });
     }
     panel.querySelector('#xhSubject')?.parentElement.remove();
     panel.querySelectorAll('[onclick]').forEach(el=>{
@@ -13606,10 +13884,10 @@ body.auth-mode .auth-wrap .grid{width:100%}
   const formEnd=label=>`<div role="alert" id="axError"></div><button type="submit" class="btn primary">${label}</button></form>`;
   let selectedKind='';
   const identityGuide={
-    gov:['政府部门可发布制作商单、发起投放任务，不参与投标、承制或投放执行。','本部门发起的业务、关联投放记录和线下结算台账。'],
+
     ent:['企业可发布制作商单，也可参与投标、承接制作。可发起投放任务，不执行投放。','本企业作为交易一方或受邀方涉及的业务数据。'],
-    media:['融媒体机构可发布制作商单、参与投标并承接制作，也可发起投放任务，或通过自有渠道执行获指派的投放任务。','本机构的业务、名下渠道账号及报价、获指派的投放任务。'],
-    creator:['个人创作者可参与投标、承接制作并发起投放任务，不能发布制作商单或执行投放。','本人相关业务、投标记录和作品公开展示申请。']
+    media:['融媒体机构可维护渠道和报价，执行获指派的投放任务。支持企业和事业单位两类主体。','本机构的渠道账号、报价及获指派的投放任务。'],
+    creator:['个人创作者可管理个人发布渠道和报价，执行获指派的投放任务并回填数据。','本人的渠道账号、报价及获指派的投放任务。']
   };
   window.axGuideOpen=()=>{
     selectedKind=document.querySelector('.axChoices input:checked')?.value||'';
@@ -13632,7 +13910,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
       <form class="axForm" onsubmit="event.preventDefault();axSubmit(this)">
       ${input('Name','运营账号')+input('Pass','登录密码','password')}
       ${formEnd('登录运营后台')}
-      <details><summary>选择运营账号</summary>${link('运营 · '+demos[4].name,'axDemo(4)')}</details>
+      <details><summary>选择运营账号</summary>${link('运营 · '+demos[3].name,'axDemo(3)')}</details>
     </section>`;
   }
   window.PG_account_login=()=>{
@@ -13646,7 +13924,7 @@ body.auth-mode .auth-wrap .grid{width:100%}
       ${Object.entries(identityGuide).map(([key,[actions,scope]])=>`<article><h3>${identities[key][0]}</h3><p>${actions}</p><p><b>查看范围</b>　${scope}</p></article>`).join('')}
       <details><summary>访客与运营人员的权限</summary>
         <p><b>访客</b>　无需注册即可浏览门户、品牌展示和已脱敏的公开商单。</p>
-        <p><b>运营人员</b>　通过独立后台查看全部商单和投放任务，负责后台审核、主体与渠道核验、争议处置、内容发布和线下台账管理。</p>
+        <p><b>运营人员</b>　通过独立后台查看全部商单和投放任务，负责主体认证审核、渠道核验、争议处置、内容发布和线下台账管理。</p>
         <p>访客和运营人员均不参与发单、投标承制或投放业务。</p>
       </details>
       <button class="btn primary" type="button" onclick="axGuideBack()">返回选择业务身份</button>
@@ -13655,13 +13933,13 @@ body.auth-mode .auth-wrap .grid{width:100%}
     return `<section class="axBox"><div class="axTop"><strong>星火起源平台</strong>${link('浏览门户',"go('portal','home')")}</div>
       ${login&&!frontPreviewToken?loginEntry(false):`<h2>${title}${pick?'<button type="button" class="axHelp" aria-label="查看业务身份说明" title="查看业务身份说明" onclick="axGuideOpen()">?</button>':''}</h2>`}
       ${login?`<div class="axTabs">${['sms','pwd'].map((k,i)=>`<button class="${mode===k?'active':''}" onclick="axMode('${k}')">${i?'账号密码登录':'短信登录'}</button>`).join('')}</div>`:''}
-      <form class="axForm" onsubmit="event.preventDefault();axSubmit(this)">
-      ${pick?'<small>第 2 步，共 2 步。每个账号仅选择一种身份。</small><div class="axChoices">'+Object.entries(identities).map(([k,[name]])=>`<label><input type="radio" name="kind" required value="${k}" ${selectedKind===k?'checked':''}><b>${name}</b></label>`).join('')+'</div>':
+      <form class="axForm" onsubmit="event.preventDefault();axSubmit(this,event.submitter)">
+      ${pick?'<small>第 2 步，共 2 步。选择身份后可立即认证，也可先浏览，稍后在“账号与安全”完成认证。</small><div class="axChoices">'+Object.entries(identities).map(([k,[name]])=>`<label><input type="radio" name="kind" required value="${k}" ${selectedKind===k?'checked':''}><b>${name}</b></label>`).join('')+'</div>':
         mode==='pwd'?input('Name','登录账号或手机号','text',remember)+input('Pass','登录密码','password')+
         '<div class="axTop"><label><input type="checkbox" id="axKeep" '+(remember?'checked':'')+'> 记住账号</label>'+change('忘记密码？','reset')+'</div>':
         phone()+sms()+(reg?input('Name','登录账号','text','','6–20 位，以字母开头'):'')+(reg||reset?pw():'')}
       ${login||reg?`<div class="axConsent"><input id="axAgree" type="checkbox" required><label for="axAgree">我已阅读并同意</label>${link('《用户协议》','axTerms(false)')}和${link('《隐私政策》','axTerms(true)')}</div>`:''}
-      ${formEnd(pick?'完成注册并进入平台':reg?'下一步 · 选择业务身份':reset?'确认重置':'登录')}
+      ${pick?'<div role="alert" id="axError"></div><button type="submit" class="btn primary" value="verify">注册并认证</button><button type="submit" class="btn" value="later">仅注册，稍后认证</button></form>':formEnd(reg?'下一步 · 选择业务身份':reset?'确认重置':'登录')}
       <div class="axTop">${login?change('立即注册','reg'):change(pick?'重新填写':'返回用户登录',pick?'reg':'sms')}</div>
       ${login?`<details><summary>选择账号</summary>${demos.map((u,i)=>u.role!=='ops'?link(roleOf(u.role).n+' · '+(mode==='sms'?u.phone:u.name),'axDemo('+i+')'):'').join('')}</details>`:''}
 </section>`;
@@ -13676,6 +13954,21 @@ body.auth-mode .auth-wrap .grid{width:100%}
 </script>
 
 <style id="adaptive-screen-layout">
+.verifySummary{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.verifySummary p{margin:8px 0;color:#546581}
+.proofUpload{background:#f5f8fe;border:1px dashed #bbceee;border-radius:10px;padding:12px 14px}
+.proofUpload p{margin:4px 0 10px}
+.proofUpload input{width:100%;font-size:13px}
+.proofUpload input::file-selector-button{padding:7px 12px;border:1px solid #b9cdf3;border-radius:7px;color:#2058c5;background:white;cursor:pointer}
+.modal:has(.verifyForm){max-width:680px}
+.modal:has(.verifyForm) .mf{display:none}
+.verifyForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px}
+.verifyForm label{display:grid;gap:6px;min-width:0}
+.verifyForm .inp{padding:9px 10px;width:100%;min-width:0;border-radius:9px;border:1px solid #d4deee;background:white}
+.verifyForm .verifyConsent{display:flex;align-items:center}
+.verifyWide{grid-column:1/-1}
+.verifyForm .wf-actions{justify-content:flex-end}
+
 .umFilters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:4px 0 20px}
 .umFilters label{display:grid;gap:7px;flex:1 1 135px;min-width:0;font-size:13px;color:#51627b}
 .umFilters label:first-child{flex:2 1 220px}
